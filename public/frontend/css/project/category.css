@@ -1,0 +1,144 @@
+/* HERO */
+
+.hero-desc-full{
+    max-width:100%;
+    margin:0 auto;
+}
+.category-hero{
+    background: linear-gradient(135deg,#0d6efd,#003366);
+    padding:100px 0;
+    color:white;
+}
+
+.hero-title{
+    font-size:48px;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.hero-desc-full{
+    width:100%;              /* FULL WIDTH */
+    font-size:18px;
+    line-height:1.8;
+    opacity:0.95;
+    text-align:justify;      /* Professional NGO style */
+}
+/* BREADCRUMB */
+.breadcrumb-custom .breadcrumb{
+    background:transparent;
+}
+.breadcrumb-item a{
+    color:#fff;
+    text-decoration:none;
+}
+.breadcrumb-item.active{
+    color:#ffd700;
+}
+
+/* STAT CARDS */
+.modern-stat-card{
+    background:#fff;
+    border-radius:18px;
+    padding:30px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    transition:.3s;
+}
+.modern-stat-card:hover{
+    transform:translateY(-8px);
+}
+.stat-icon{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 15px;
+    font-size:20px;
+}
+
+/* SIDEBAR */
+.sidebar-card{
+    background:#fff;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+    position:sticky;
+    top:100px;
+}
+.modern-input{
+    border-radius:30px;
+    padding:10px 18px;
+}
+.status-filter{
+    list-style:none;
+    padding:0;
+}
+.status-filter li{
+    margin-bottom:10px;
+}
+.status-filter a{
+    text-decoration:none;
+    color:#444;
+    font-weight:500;
+    transition:.3s;
+}
+.status-filter a:hover,
+.status-filter a.active{
+    color:#0d6efd;
+}
+
+/* TABLE */
+.table-card{
+    background:#fff;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+.modern-table thead{
+    background:#f8f9fa;
+}
+.modern-table th{
+    font-weight:600;
+}
+.modern-table tr{
+    transition:.2s;
+}
+.modern-table tr:hover{
+    background:#f1f5ff;
+}
+
+/* STATUS BADGE */
+.status-badge{
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:600;
+}
+.status-badge.completed{ background:#d4edda;color:#155724; }
+.status-badge.ongoing{ background:#cce5ff;color:#004085; }
+.status-badge.planned{ background:#fff3cd;color:#856404; }
+
+/* VIEW BUTTON */
+.btn-view{
+    color:#0d6efd;
+    font-weight:600;
+    text-decoration:none;
+    transition:.3s;
+}
+.btn-view:hover{
+    color:#003366;
+}
+
+/* RESPONSIVE */
+@media(max-width:991px){
+    .category-hero{
+        text-align:center;
+    }
+    .hero-title{
+        font-size:32px;
+    }
+}
+

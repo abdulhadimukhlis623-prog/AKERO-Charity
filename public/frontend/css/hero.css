@@ -1,0 +1,148 @@
+
+    .hero-slider-wrapper{
+width:100%;
+overflow:hidden;
+position:relative;
+}
+
+.hero-wrap{
+position:relative;
+width:100%;
+height:650px;
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+
+.overlay{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.45);
+z-index:1;
+}
+
+.hero-container{
+position:relative;
+z-index:2;
+padding:20px;
+max-width:900px;
+}
+
+.hero-content{
+color:#fff;
+}
+
+.hero-subtitle{
+font-size:18px;
+letter-spacing:2px;
+text-transform:uppercase;
+margin-bottom:15px;
+color: white;
+}
+
+.hero-title{
+font-size:52px;
+font-weight:700;
+line-height:1.2;
+margin-bottom:20px;
+color: white;
+}
+
+.hero-description{
+font-size:18px;
+margin-bottom:25px;
+line-height:1.6;
+}
+
+.hero-btn{
+display:inline-block;
+padding:14px 35px;
+border-radius:6px;
+text-decoration:none;
+font-weight:600;
+color:#fff;
+border:2px solid #fff;
+transition:0.3s;
+}
+
+.hero-btn:hover{
+background:#fff;
+color:#000;
+}
+
+/* ===== Laptop ===== */
+@media (max-width:1200px){
+
+.hero-title{
+font-size:46px;
+}
+
+}
+
+/* ===== Tablet ===== */
+@media (max-width:992px){
+
+.hero-wrap{
+height:520px;
+}
+
+.hero-title{
+font-size:38px;
+}
+
+.hero-description{
+font-size:16px;
+}
+
+}
+
+/* ===== Mobile ===== */
+@media (max-width:768px){
+
+.hero-wrap{
+height:450px;
+padding:20px;
+}
+
+.hero-title{
+font-size:30px;
+}
+
+.hero-description{
+font-size:15px;
+}
+
+.hero-subtitle{
+font-size:14px;
+}
+
+}
+
+/* ===== Small Mobile ===== */
+@media (max-width:480px){
+
+.hero-wrap{
+height:380px;
+}
+
+.hero-title{
+font-size:24px;
+}
+
+.hero-description{
+font-size:14px;
+}
+
+.hero-btn{
+padding:10px 22px;
+font-size:14px;
+}
+
+}
