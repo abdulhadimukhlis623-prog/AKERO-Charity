@@ -21,7 +21,7 @@ class CategoryController extends Controller
 
             $request->validate([
                 'name' => 'required|min:3|unique:categories,name',
-                'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+                'image' => 'nullable|image|mimes:jpg,jpeg,png'
             ]);
 
             $image = null;
@@ -63,7 +63,7 @@ class CategoryController extends Controller
 
             $request->validate([
                 'name' => 'required|min:3|unique:categories,name,' . $id,
-                'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+                'image' => 'nullable|image|mimes:jpg,jpeg,png'
             ]);
 
             if ($request->hasFile('image')) {

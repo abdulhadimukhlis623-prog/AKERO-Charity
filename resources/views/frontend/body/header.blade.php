@@ -122,11 +122,7 @@ Get Involved
 
 <ul class="dropdown-menu custom-dropdown">
 
-<li>
-<a class="dropdown-item" href="{{ route('procurements.front') }}">
-Procurement
-</a>
-</li>
+
 
 <li>
 <a class="dropdown-item" href="#">
@@ -165,12 +161,15 @@ Reports
 </li>
 
 
+
+<li class="nav-item"><a href="{{ route('frontend.procurement.index') }}" class="nav-link">Procurement</a></li>
+<li class="nav-item"><a href="{{ route('contact.page') }}" class="nav-link">Contact Us</a></li>
+
+
+<!-- ستاسو موجوده ګالري لینک -->
 <li class="nav-item">
     <a href="{{ route('frontend.gallery') }}" class="nav-link">Gallery</a>
 </li>
-<li class="nav-item"><a href="#" class="nav-link">Events</a></li>
-<li class="nav-item"><a href="{{ route('contact.index') }}" class="nav-link">Contact Us</a></li>
-
 </ul>
 
 </div>

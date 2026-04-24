@@ -1,11 +1,10 @@
-
-    <section class="ftco-section">
+<section class="ftco-section">
   <div class="container">
     <div class="row">
 
       <!-- Donation -->
       <div class="col-md-4 mb-4">
-        <a href="/donation" class="text-decoration-none d-block h-100">
+        <a href="{{ route('donation.index') }}" class="text-decoration-none d-block h-100">
           <div class="service-box text-center p-4 h-100">
             
             <div class="icon mb-3">
@@ -29,7 +28,7 @@
 
       <!-- Work With Us -->
       <div class="col-md-4 mb-4">
-        <a href="/contact-us" class="text-decoration-none d-block h-100">
+        <a href="{{ route('contact.page') }}" class="text-decoration-none d-block h-100">
           <div class="service-box text-center p-4 h-100">
             
             <div class="icon mb-3">
@@ -53,7 +52,7 @@
 
       <!-- Volunteer -->
       <div class="col-md-4 mb-4">
-        <a href="/contact-us" class="text-decoration-none d-block h-100">
+        <a href="{{ route('contact.page') }}" class="text-decoration-none d-block h-100">
           <div class="service-box text-center p-4 h-100">
             
             <div class="icon mb-3">

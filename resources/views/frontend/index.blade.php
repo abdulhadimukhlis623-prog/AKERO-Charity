@@ -35,9 +35,11 @@
                             and social services across Afghanistan.
                         </p>
                         <p>
-                            <a href="/donation" class="btn btn-white px-3 py-2 mt-2">
-                                Donate Now
-                            </a>
+                           <a href="{{route('donation.index')}}" class="btn btn-white px-3 py-2 mt-2 d-inline-flex align-items-center gap-2">
+    <i class="bi bi-heart-fill text-danger"></i>
+    Donate Now
+    <i class="bi bi-arrow-right"></i>
+</a>
                         </p>
                     </div>
                 </div>
@@ -53,7 +55,7 @@
                             across Afghanistan.
                         </p>
                         <p>
-                            <a href="/contact-us" class="btn btn-white px-3 py-2 mt-2">
+                            <a href="{{route('contact.page')}}" class="btn btn-white px-3 py-2 mt-2">
                                 Contact Us
                             </a>
                         </p>

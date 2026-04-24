@@ -21,9 +21,10 @@ class Project extends Model
         'details_text',
         'start_date',
         'end_date',
-        'beneficiaries',
+        'beneficiaries', // Keep this for backward compatibility, but we'll use relations
         'status',
         'image',
+        'beneficiaries_limit',
     ];
 
     protected static function boot()
@@ -42,7 +43,6 @@ class Project extends Model
         });
     }
 
-    // ✅ AUTO STATUS FUNCTION
     public static function calculateStatus($start, $end)
     {
         $today = Carbon::today();
@@ -63,7 +63,6 @@ class Project extends Model
         return 'planned';
     }
 
-    // ✅ ALWAYS RETURN UPDATED STATUS (REALTIME)
     public function getStatusAttribute($value)
     {
         return self::calculateStatus(
@@ -72,7 +71,8 @@ class Project extends Model
         );
     }
 
-    // RELATIONS
+    // ========== RELATIONS ==========
+    
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -86,5 +86,40 @@ class Project extends Model
     public function provinces()
     {
         return $this->belongsToMany(Province::class);
+    }
+    
+    /**
+     * Get all beneficiaries associated with this project
+     * Each beneficiary has pivot data including assigned staff
+     */
+    public function beneficiaries()
+    {
+        return $this->belongsToMany(Beneficiary::class, 'beneficiary_project')
+                    ->withPivot('assigned_staff_id', 'assistance_type', 'notes', 'assigned_date', 'id')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Get all staff members associated with beneficiaries in this project
+     * This is a through relationship
+     */
+    public function staffMembers()
+    {
+        return $this->hasManyThrough(
+            Staff::class,
+            \App\Models\BeneficiaryProject::class,
+            'project_id',
+            'id',
+            'id',
+            'assigned_staff_id'
+        )->distinct();
+    }
+
+    /**
+     * Get the pivot records for this project
+     */
+    public function beneficiaryAssignments()
+    {
+        return $this->hasMany(\App\Models\BeneficiaryProject::class);
     }
 }

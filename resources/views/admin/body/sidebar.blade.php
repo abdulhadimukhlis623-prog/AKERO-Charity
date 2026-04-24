@@ -52,6 +52,13 @@
             </a>
         </li>
 
+  
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('admin.beneficiaries.index') }}">
+        <i class="bi bi-people-fill"></i> Beneficiaries
+    </a>
+</li>
         <!-- Donors -->
         <li>
             <a href="javascript:;" class="has-arrow">
@@ -81,7 +88,7 @@
                 <div class="menu-title">Who We Are</div>
             </a>
             <ul>
-                <li><a href="{{ route('who-we-are.edit') }}"><i class='bx bx-radio-circle'></i>Main Section</a></li>
+                <li><a href="{{ route('admin.who-we-are.edit') }}"><i class='bx bx-radio-circle'></i>Main Section</a></li>
                 <li><a href="{{ route('about-us.edit') }}"><i class='bx bx-radio-circle'></i>About Us</a></li>
                 <li><a href="{{ route('leadership-groups.index') }}"><i class='bx bx-radio-circle'></i>Leadership Groups</a></li>
                 <li><a href="{{ route('leaders.index') }}"><i class='bx bx-radio-circle'></i>Leaders</a></li>
@@ -97,13 +104,7 @@
             </a>
         </li>
 
-        <!-- Procurement -->
-        <li>
-            <a href="{{ route('admin.procurements.index') }}">
-                <div class="parent-icon"><i class='bx bx-file-find'></i></div>
-                <div class="menu-title">Procurement</div>
-            </a>
-        </li>
+      
 
         <!-- Blog -->
         <li>
@@ -147,6 +148,56 @@
         <i class="bx bx-envelope"></i> <!-- Icon updated for messages -->
         <span>Inbox</span> <!-- Text updated -->
     </a>
+</li>
+
+
+<!-- Procurement Management with Badge on Main Menu -->
+<li>
+    <a href="javascript:;" class="has-arrow">
+        <div class="parent-icon">
+            <i class='bx bx-cart'></i>
+            @php
+                $totalPending = \App\Models\ProcurementProposal::where('status', 'pending')->count();
+            @endphp
+            @if($totalPending > 0)
+                <span class="badge bg-danger" style="position: absolute; top: -5px; right: -10px; font-size: 10px;">{{ $totalPending }}</span>
+            @endif
+        </div>
+        <div class="menu-title">Procurement</div>
+    </a>
+    <ul>
+        <li>
+            <a href="{{ route('admin.procurement.index') }}">
+                <i class='bx bx-radio-circle'></i> All Requests
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('admin.procurement.create') }}">
+                <i class='bx bx-radio-circle'></i> Create New Request
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('admin.procurement.index') }}?filter=pending">
+                <i class='bx bx-radio-circle'></i> Pending Proposals
+                @php
+                    $pendingCount = \App\Models\ProcurementProposal::where('status', 'pending')->count();
+                @endphp
+                @if($pendingCount > 0)
+                    <span class="badge bg-warning text-dark" style="float: right;">{{ $pendingCount }}</span>
+                @endif
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('admin.procurement.index') }}?filter=accepted">
+                <i class='bx bx-radio-circle'></i> Accepted Proposals
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('admin.procurement.index') }}?status=completed">
+                <i class='bx bx-radio-circle'></i> Completed Purchases
+            </a>
+        </li>
+    </ul>
 </li>
 
     </ul>

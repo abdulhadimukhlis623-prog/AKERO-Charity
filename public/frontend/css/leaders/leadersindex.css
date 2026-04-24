@@ -1,167 +1,312 @@
-
-
-/* =========================
-   GLOBAL
-========================= */
-section{
-    padding:90px 0;
-}
-body{
-    font-family:'Segoe UI',sans-serif;
-}
-.container{
-    max-width:1140px;
-}
-
-/* =========================
-   HEADER
-========================= */
-.leadership-hero{
-    background:linear-gradient(
-        rgba(13,110,253,.85),
-        rgba(13,110,253,.85)
-    );
-    color:#fff;
-    text-align:center;
-}
-.leadership-hero h1{
-    font-size:44px;
-    font-weight:800;
-}
-.leadership-hero p{
-    max-width:900px;
-    margin:20px auto 0;
-    font-size:18px;
-    line-height:1.8;
-    opacity:.95;
-}
-
-/* =========================
-   GROUP TITLE
-========================= */
-.group-title{
-    font-size:28px;
-    font-weight:800;
-    margin:70px 0 35px;
-    position:relative;
-    padding-left:18px;
-}
-.group-title::before{
-    content:"";
-    position:absolute;
-    left:0;
-    top:6px;
-    width:6px;
-    height:80%;
-    background:#0d6efd;
-    border-radius:10px;
-}
-
-/* =========================
-   LEADER CARD
-========================= */
-.leader-card{
-    background:#fff;
-    border-radius:22px;
-    overflow:hidden;
-    box-shadow:0 18px 45px rgba(0,0,0,.12);
-    transition:.35s ease;
-    height:100%;
-    cursor:pointer;
-    display:flex;
-    flex-direction:column;
-}
-.leader-card:hover{
-    transform:translateY(-10px);
-    box-shadow:0 28px 70px rgba(0,0,0,.2);
-}
-
-/* =========================
-   IMAGE FIX (NO CROP / FULL BOX)
-========================= */
-.leader-image{
-    position:relative;
-    width:100%;
-    height:280px;
-    background-position:center;
-    background-repeat:no-repeat;
-    background-size:100% 100%; /* fill box + show full image */
-}
-.leader-image::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:linear-gradient(
-        rgba(0,0,0,.05),
-        rgba(0,0,0,.15)
-    );
-}
-
-/* =========================
-   CONTENT
-========================= */
-.leader-content{
-    padding:26px 22px 30px;
-    text-align:center;
-    flex-grow:1;
-}
-.leader-content h5{
-    font-size:20px;
-    font-weight:700;
-    margin-bottom:6px;
-}
-.leader-content p{
-    font-size:15px;
-    color:#6c757d;
-    margin-bottom:18px;
-}
-
-/* =========================
-   BUTTON
-========================= */
-.leader-content .btn{
-    padding:9px 26px;
-    font-weight:600;
-    border-radius:30px;
-    font-size:14px;
-}
-
-/* =========================
-   RESPONSIVE
-========================= */
-@media(max-width:768px){
-    .leadership-hero h1{
-        font-size:32px;
+<!-- ================= CUSTOM STYLES ================= -->
+<style>
+    /* ===== GLOBAL RESET ===== */
+    .leadership-hero, .leaders-section {
+        padding: 80px 0;
+        overflow-x: hidden;
     }
-    .group-title{
-        font-size:22px;
+
+    @media (max-width: 768px) {
+        .leadership-hero, .leaders-section {
+            padding: 50px 0;
+        }
     }
-    .leader-image{
-        height:240px;
+
+    /* ===== HERO SECTION ===== */
+    .leadership-hero {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        position: relative;
     }
-}
 
-/* =========================
-   TEXT TRANSFORM FOR LEADERSHIP PAGES
-========================= */
+    .ellipse-title {
+        display: inline-block;
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
 
-/* Position: ALL UPPERCASE */
-.profile-card p,
-.leader-content p,
-.profile-header p {
-    text-transform: uppercase;
-}
+    .hero-title {
+        background: linear-gradient(135deg, #1e2a3a, #0d6efd);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+    }
 
-/* Name: Capitalize each word */
-.profile-card h5,
-.leader-content h5,
-.profile-header h2 {
-    text-transform: capitalize;
-}
+    .hero-description {
+        max-width: 800px;
+        color: #4a5568;
+        font-size: 1.1rem;
+        line-height: 1.7;
+    }
 
-/* Group / Section Title: Capitalize each word */
-.profile-card h4,
-.profile-header h4,
-.group-title {
-    text-transform: capitalize;
-}
+    /* ===== GROUP HEADER ===== */
+    .group-wrapper {
+        margin-bottom: 60px;
+    }
+
+    .group-header {
+        margin-bottom: 40px;
+    }
+
+    .group-badge {
+        display: inline-block;
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+        padding: 5px 16px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .group-title {
+        color: #1e2a3a;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .title-divider {
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, #0d6efd, #86b7fe);
+        margin: 0 auto;
+        border-radius: 3px;
+    }
+
+    /* ===== LEADER CARD ===== */
+    .leader-card-link {
+        text-decoration: none;
+        display: block;
+    }
+
+    .leader-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .leader-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Image Wrapper */
+    .leader-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        background: #f0f2f5;
+    }
+
+    .leader-image {
+        height: 320px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+        transition: transform 0.5s ease;
+    }
+
+    .leader-card:hover .leader-image {
+        transform: scale(1.05);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,0.7) 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .leader-card:hover .image-overlay {
+        opacity: 1;
+    }
+
+    /* Content */
+    .leader-content {
+        padding: 25px 20px 20px;
+        text-align: center;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .leader-info {
+        flex: 1;
+    }
+
+    .leader-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e2a3a;
+        margin-bottom: 8px;
+        transition: color 0.3s ease;
+    }
+
+    .leader-card:hover .leader-name {
+        color: #0d6efd;
+    }
+
+    .leader-position {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 15px;
+    }
+
+    .leader-divider {
+        width: 40px;
+        height: 2px;
+        background: #e0e4e8;
+        margin: 12px auto;
+        border-radius: 2px;
+        transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .leader-card:hover .leader-divider {
+        width: 60px;
+        background: #0d6efd;
+    }
+
+    /* Action Button */
+    .leader-action {
+        margin-top: 15px;
+    }
+
+    .btn-view-profile {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 20px;
+        background: transparent;
+        border: 1px solid #dee2e6;
+        border-radius: 50px;
+        color: #1e2a3a;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view-profile i {
+        font-size: 0.85rem;
+        transition: transform 0.3s ease;
+    }
+
+    .leader-card:hover .btn-view-profile {
+        background: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+    .leader-card:hover .btn-view-profile i {
+        transform: translateX(5px);
+        color: white;
+    }
+
+    /* ===== RESPONSIVE ADJUSTMENTS ===== */
+    @media (max-width: 992px) {
+        .leader-image {
+            height: 280px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-description {
+            font-size: 1rem;
+        }
+        
+        .group-title {
+            font-size: 1.75rem;
+        }
+        
+        .leader-image {
+            height: 260px;
+        }
+        
+        .leader-content {
+            padding: 20px 15px 15px;
+        }
+        
+        .leader-name {
+            font-size: 1.1rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .leadership-hero, .leaders-section {
+            padding: 40px 0;
+        }
+        
+        .leader-image {
+            height: 240px;
+        }
+        
+        .btn-view-profile {
+            padding: 6px 16px;
+            font-size: 0.8rem;
+        }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .leader-card {
+        animation: fadeInUp 0.6s ease forwards;
+        opacity: 0;
+    }
+    
+    /* Manual animation delays for each card position */
+    .col-lg-4:nth-child(1) .leader-card,
+    .col-md-6:nth-child(1) .leader-card {
+        animation-delay: 0.05s;
+    }
+    
+    .col-lg-4:nth-child(2) .leader-card,
+    .col-md-6:nth-child(2) .leader-card {
+        animation-delay: 0.1s;
+    }
+    
+    .col-lg-4:nth-child(3) .leader-card,
+    .col-md-6:nth-child(3) .leader-card {
+        animation-delay: 0.15s;
+    }
+    
+    .col-lg-4:nth-child(4) .leader-card,
+    .col-md-6:nth-child(4) .leader-card {
+        animation-delay: 0.2s;
+    }
+    
+    .col-lg-4:nth-child(5) .leader-card,
+    .col-md-6:nth-child(5) .leader-card {
+        animation-delay: 0.25s;
+    }
+    
+    .col-lg-4:nth-child(6) .leader-card,
+    .col-md-6:nth-child(6) .leader-card {
+        animation-delay: 0.3s;
+    }
+</style>

@@ -1,169 +1,399 @@
 
-/* =========================
-   GLOBAL RESET
-========================= */
-body{
-    font-family:'Segoe UI',sans-serif;
-}
-section{
-    padding:80px 0;
-}
-.container{
-    max-width:1140px;
-}
-
-/* =========================
-   PROFILE HEADER
-========================= */
-.profile-header{
-    background:linear-gradient(135deg,#0d6efd,#084298);
-    color:#fff;
-    text-align:center;
-    padding:70px 0;
-}
-.profile-header h4{
-    font-size:22px;
-    font-weight:600;
-    opacity:.85;
-}
-.profile-header h2{
-    font-size:42px;
-    font-weight:800;
-    margin:15px 0 8px;
-}
-.profile-header p{
-    font-size:18px;
-    line-height:1.8;
-}
-
-/* =========================
-   PROFILE CARD
-========================= */
-.profile-card{
-    background:#fff;
-    padding:30px;
-    border-radius:20px;
-    box-shadow:0 18px 45px rgba(0,0,0,.12);
-    transition:.35s ease;
-}
-.profile-card:hover{
-    transform:translateY(-5px);
-}
-
-/* =========================
-   IMAGE
-========================= */
-.profile-card img{
-    width:100%;
-    height:320px;
-    object-fit:cover;
-    border-radius:12px;
-}
-
-/* =========================
-   CONTENT
-========================= */
-.profile-card h5{
-    font-size:20px;
-    font-weight:700;
-    margin-top:15px;
-}
-.profile-card p{
-    font-size:15px;
-    color:#555;
-    line-height:1.7;
-    margin-bottom:6px;
-}
-
-/* =========================
-   BUTTON
-========================= */
-.profile-card .btn{
-    margin-top:20px;
-    border-radius:30px;
-    padding:10px 25px;
-    font-weight:600;
-    width:100%;
-    transition:.3s ease;
-}
-.profile-card .btn:hover{
-    transform:translateY(-3px);
-}
-
-/* =========================
-   BIOGRAPHY HOVER EFFECT
-========================= */
-.bio-card{
-    transition: transform .35s ease, box-shadow .35s ease;
-}
-.bio-card:hover{
-    transform:translateY(-5px);
-    box-shadow:0 28px 60px rgba(0,0,0,.18);
-}
-
-/* =========================
-   RESPONSIVE
-========================= */
-@media(max-width:768px){
-    .profile-header h2{
-        font-size:30px;
+    .profile-header, .profile-content-section {
+        padding: 60px 0;
+        overflow-x: hidden;
     }
-    .profile-header p{
-        font-size:16px;
-    }
-    .profile-card img{
-        height:250px;
-    }
-}
-/* =========================
-   LEADERSHIP SHOW PAGE IMAGE FIX
-   Full box, no crop, always visible
-========================= */
-.profile-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain; /* show full image without crop */
-    border-radius: 12px;
-    display: block;
-}
 
-/* Optional: keep box height stable */
-.profile-card {
-    min-height: 320px; /* adjust as needed */
-    display: flex;
-    flex-direction: column;
-}
+    @media (max-width: 768px) {
+        .profile-header, .profile-content-section {
+            padding: 40px 0;
+        }
+    }
 
-/* Responsive fix */
-@media(max-width:768px){
+    /* ===== HEADER SECTION ===== */
+    .profile-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        position: relative;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .group-badge {
+        display: inline-block;
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+        padding: 6px 20px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .leader-name-title {
+        background: linear-gradient(135deg, #1e2a3a, #0d6efd);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        margin-bottom: 15px;
+    }
+
+    .leader-position-title {
+        color: #6c757d;
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+    }
+
+    .title-divider {
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, #0d6efd, #86b7fe);
+        margin: 0 auto;
+        border-radius: 3px;
+    }
+
+    /* ===== PROFILE CARDS ===== */
     .profile-card {
-        min-height: auto;
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
     }
-    .profile-card img {
-        height: auto;
+
+    .profile-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.12);
     }
-}
-/* =========================
-   TEXT TRANSFORM FOR LEADERSHIP PAGES
-========================= */
 
-/* Position: ALL UPPERCASE */
-.profile-card p,
-.leader-content p,
-.profile-header p {
-    text-transform: uppercase;
-}
+    /* ===== PROFILE INFO CARD ===== */
+    .profile-info-card {
+        padding: 30px 25px;
+        text-align: center;
+    }
 
-/* Name: Capitalize each word */
-.profile-card h5,
-.leader-content h5,
-.profile-header h2 {
-    text-transform: capitalize;
-}
+    .profile-image-wrapper {
+        margin-bottom: 25px;
+    }
 
-/* Group / Section Title: Capitalize each word */
-.profile-card h4,
-.profile-header h4,
-.group-title {
-    text-transform: capitalize;
-}
+    .profile-image {
+        width: 200px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid white;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .profile-image:hover {
+        transform: scale(1.02);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .profile-image-placeholder {
+        width: 200px;
+        height: 200px;
+        margin: 0 auto;
+        background: linear-gradient(135deg, #e9ecef, #dee2e6);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 4px solid white;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-image-placeholder i {
+        font-size: 5rem;
+        color: #adb5bd;
+    }
+
+    .profile-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e2a3a;
+        margin-bottom: 8px;
+    }
+
+    .profile-position {
+        color: #0d6efd;
+        font-weight: 500;
+        font-size: 1rem;
+        margin-bottom: 20px;
+    }
+
+    .profile-divider {
+        width: 50px;
+        height: 2px;
+        background: #e0e4e8;
+        margin: 0 auto 20px auto;
+        border-radius: 2px;
+    }
+
+    /* Contact Items */
+    .profile-contact {
+        text-align: left;
+        margin-bottom: 25px;
+        padding: 0 10px;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        transition: all 0.3s ease;
+    }
+
+    .contact-item:hover {
+        transform: translateX(5px);
+        border-bottom-color: #0d6efd;
+    }
+
+    .contact-item i {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(13, 110, 253, 0.1);
+        border-radius: 50%;
+        color: #0d6efd;
+        font-size: 0.9rem;
+    }
+
+    .contact-item a {
+        color: #4a5568;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s ease;
+        word-break: break-all;
+    }
+
+    .contact-item a:hover {
+        color: #0d6efd;
+    }
+
+    /* Back Button */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        background: transparent;
+        border: 1px solid #dee2e6;
+        border-radius: 50px;
+        color: #1e2a3a;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+    }
+
+    .btn-back:hover {
+        background: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+        transform: translateX(-5px);
+    }
+
+    .btn-back i {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-back:hover i {
+        transform: translateX(-3px);
+        color: white;
+    }
+
+    /* ===== BIOGRAPHY CARD ===== */
+    .bio-card {
+        padding: 35px 30px;
+    }
+
+    .bio-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .bio-header i {
+        font-size: 1.8rem;
+        color: #0d6efd;
+    }
+
+    .bio-header h4 {
+        margin: 0;
+        font-weight: 700;
+        color: #1e2a3a;
+        font-size: 1.5rem;
+    }
+
+    .bio-content {
+        min-height: 300px;
+    }
+
+    .bio-text {
+        color: #4a5568;
+        line-height: 1.8;
+        font-size: 1rem;
+        margin-bottom: 0;
+        text-align: justify;
+    }
+
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 992px) {
+        .profile-image, .profile-image-placeholder {
+            width: 180px;
+            height: 180px;
+        }
+        
+        .bio-card {
+            padding: 30px 25px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .leader-name-title {
+            font-size: 2rem;
+        }
+        
+        .leader-position-title {
+            font-size: 1rem;
+        }
+        
+        .profile-info-card {
+            padding: 25px 20px;
+        }
+        
+        .profile-image, .profile-image-placeholder {
+            width: 150px;
+            height: 150px;
+        }
+        
+        .profile-name {
+            font-size: 1.3rem;
+        }
+        
+        .bio-card {
+            padding: 25px 20px;
+        }
+        
+        .bio-header h4 {
+            font-size: 1.3rem;
+        }
+        
+        .bio-header i {
+            font-size: 1.5rem;
+        }
+        
+        .bio-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .profile-header, .profile-content-section {
+            padding: 30px 0;
+        }
+        
+        .leader-name-title {
+            font-size: 1.6rem;
+        }
+        
+        .profile-image, .profile-image-placeholder {
+            width: 130px;
+            height: 130px;
+        }
+        
+        .contact-item {
+            padding: 8px 0;
+        }
+        
+        .contact-item i {
+            width: 25px;
+            height: 25px;
+            font-size: 0.8rem;
+        }
+        
+        .contact-item a {
+            font-size: 0.85rem;
+        }
+        
+        .btn-back {
+            padding: 8px 20px;
+            font-size: 0.85rem;
+        }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes fadeInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .profile-info-card {
+        animation: fadeInLeft 0.6s ease forwards;
+        opacity: 0;
+    }
+
+    .bio-card {
+        animation: fadeInRight 0.6s ease forwards;
+        opacity: 0;
+        animation-delay: 0.2s;
+    }
+
+    .header-content > * {
+        animation: fadeInUp 0.6s ease forwards;
+        opacity: 0;
+    }
+
+    .group-badge {
+        animation-delay: 0.05s;
+    }
+
+    .leader-name-title {
+        animation-delay: 0.1s;
+    }
+
+    .leader-position-title {
+        animation-delay: 0.15s;
+    }
+
+    .title-divider {
+        animation-delay: 0.2s;
+    }

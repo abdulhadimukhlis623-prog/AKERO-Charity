@@ -8,6 +8,7 @@ use App\Models\AboutUs;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Models\DirectorMessage;
+use App\Models\DonationSetting;
 use App\Models\Donor;
 use App\Models\Gallery;
 use App\Models\HeroSlider;
@@ -19,6 +20,7 @@ use App\Models\Procurement;
 use App\Models\Project;
 use App\Models\Province;
 use App\Models\Report;
+use App\Models\SiteSetting;
 use App\Models\WhoWeAre;
 use Illuminate\Support\Facades\Auth;
 class FrontendController extends Controller
@@ -33,8 +35,7 @@ class FrontendController extends Controller
         ->take(3)
         ->get();
             // Calculate total beneficiaries
-    $totalBeneficiaries =Project::sum('beneficiaries');
-
+$totalBeneficiaries = \App\Models\BeneficiaryProject::distinct('beneficiary_id')->count('beneficiary_id');
      // Load all galleries with category and project
 
      $galleries = Gallery::with(['category', 'project'])
@@ -161,7 +162,9 @@ public function categoryProjects($slug)
 
         $totalProjects = Project::count();
         $categoryProjectsCount = $projects->count();
-        $totalBeneficiaries = $projects->sum('beneficiaries');
+       $totalBeneficiaries = \App\Models\BeneficiaryProject::whereIn('project_id', $projects->pluck('id'))
+    ->distinct('beneficiary_id')
+    ->count('beneficiary_id');
 
         return view('frontend.projects.category', compact(
             'category',
@@ -191,20 +194,25 @@ public function categoryProjects($slug)
         );
     }
 
-    public function projectDetails($slug)
-    {
-        $project = Project::with(['donor','provinces','category'])
-            ->where('slug',$slug)
-            ->firstOrFail();
+   public function projectDetails($slug)
+{
+    $project = Project::with(['donor', 'provinces', 'category'])
+        ->withCount(['beneficiaries as unique_beneficiaries' => function($query) {
+            $query->select(\DB::raw('COUNT(DISTINCT beneficiary_id)'));
+        }])
+        ->where('slug', $slug)
+        ->firstOrFail();
 
-        $relatedProjects = Project::where('category_id',$project->category_id)
-            ->where('id','!=',$project->id)
-            ->latest()->get();
+    $relatedProjects = Project::where('category_id', $project->category_id)
+        ->where('id', '!=', $project->id)
+        ->withCount(['beneficiaries as unique_beneficiaries' => function($query) {
+            $query->select(\DB::raw('COUNT(DISTINCT beneficiary_id)'));
+        }])
+        ->latest()
+        ->get();
 
-        return view('frontend.projects.details',
-            compact('project','relatedProjects')
-        );
-    }
+    return view('frontend.projects.details', compact('project', 'relatedProjects'));
+}
 
 
      public function DonersIndex()
@@ -388,6 +396,28 @@ public function FrontEndGallery(Request $request)
     }
 
    
+ public function Donationindex()
+    {
+        // Fetch donation settings
+        $donationSettings = DonationSetting::first();
+        
+        // Fetch site settings
+        $siteSettings = [];
+        
+        // If you have a SiteSetting model
+        if (class_exists('\App\Models\SiteSetting')) {
+            $siteSettingModel = \App\Models\SiteSetting::first();
+            if ($siteSettingModel) {
+                $siteSettings['email'] = $siteSettingModel->email;
+                $siteSettings['phone'] = $siteSettingModel->phone;
+                $siteSettings['address'] = $siteSettingModel->address;
+            }
+        }
+        
+        return view('frontend.donation', compact('donationSettings', 'siteSettings'));
+    }
+    
+    
 
 
 }

@@ -25,6 +25,7 @@ use App\Http\Controllers\frontend\FrontendController;
 use App\Http\Controllers\frontend\HeroSliderController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\BeneficiaryController;
 
 //////////////////...Start Our FrontEnd Work...///////////////
 Route::get('/', [FrontendController::class,'index'])
@@ -71,11 +72,7 @@ Route::get('/category/{slug}/search',
 //Start Donors FrontEnd Route
 Route::get('/Donors', [FrontendController::class,'DonersIndex'])->name('donors.front');
 //End Donors FrontEnd Route
-//Start procurements FrontEnd Route
-Route::get('/Procurements', [FrontendController::class,'PrcurmentsFrontEndIndex'])->name('procurements.front');
-Route::get('/procurements/search', [FrontendController::class,'ProcurementSearch'])
-        ->name('procurements.search');
-//End procurements FrontEnd Route
+
 
 
 //Start blog FrontEnd Route
@@ -98,14 +95,32 @@ Route::get('/reports/download/{id}',[FrontendController::class,'ReportDownload']
 Route::post('/logout', [FrontendController::class, 'logout'])->name('logout');
 
 Route::get('/gallery', [FrontendController::class, 'FrontEndGallery'])->name('frontend.gallery');
-Route::get('/contact-us', [ContactController::class, 'ContactIndex'])->name('contact.index');
-Route::post('/contact', [ContactController::class, 'store'])
-    ->middleware('throttle:5,1') // 5 requests per minute
-    ->name('contact.store');
+Route::get('/contact', [ContactController::class, 'ContactIndex'])->name('contact.page');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+Route::get('/donation', [FrontendController::class, 'Donationindex'])->name('donation.index');
+
+
+Route::get('/procurement', [App\Http\Controllers\Frontend\ProcurementController::class, 'index'])->name('frontend.procurement.index');
+Route::get('/procurement/{procurement}', [App\Http\Controllers\Frontend\ProcurementController::class, 'show'])->name('frontend.procurement.show');
+Route::post('/procurement/{procurement}/proposal', [App\Http\Controllers\Frontend\ProcurementController::class, 'submitProposal'])->name('frontend.procurement.submit');
+
 //////////////////...End Our FrontEnd Work...///////////////
 
-
 Route::middleware(['auth', 'verified'])->group(function () {
+
+Route::prefix('admin')->group(function () {
+    Route::get('/procurement', [App\Http\Controllers\Admin\ProcurementController::class, 'index'])->name('admin.procurement.index');
+    Route::get('/procurement/create', [App\Http\Controllers\Admin\ProcurementController::class, 'create'])->name('admin.procurement.create');
+    Route::post('/procurement', [App\Http\Controllers\Admin\ProcurementController::class, 'store'])->name('admin.procurement.store');
+    Route::get('/procurement/{procurement}/edit', [App\Http\Controllers\Admin\ProcurementController::class, 'edit'])->name('admin.procurement.edit');
+    Route::put('/procurement/{procurement}', [App\Http\Controllers\Admin\ProcurementController::class, 'update'])->name('admin.procurement.update');
+    Route::get('/procurement/{procurement}/proposals', [App\Http\Controllers\Admin\ProcurementController::class, 'proposals'])->name('admin.procurement.proposals');
+    Route::post('/procurement/proposal/{proposal}/status', [App\Http\Controllers\Admin\ProcurementController::class, 'updateProposalStatus'])->name('admin.procurement.proposal.status');
+    Route::post('/procurement/{procurement}/purchased', [App\Http\Controllers\Admin\ProcurementController::class, 'markAsPurchased'])->name('admin.procurement.purchased');
+    Route::delete('/procurement/{procurement}', [App\Http\Controllers\Admin\ProcurementController::class, 'destroy'])->name('admin.procurement.destroy');
+});
+
  //AdminDashboard All Route
     Route::get('/dashboard', [AdminController::class, 'index'])
         ->name('dashboard');
@@ -137,16 +152,18 @@ Route::get('/test', function () {
 });
 //Start Staff All Route
 
-Route::prefix('admin')->name('admin.')->group(function () {
 
-    Route::resource('staff', StaffController::class);
 
-    Route::get('get-districts/{province}', 
-        [StaffController::class, 'getDistricts']
-    )->name('get.districts');
-
+Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    // Staff routes
+    Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::get('/staff/{staff}', [StaffController::class, 'show'])->name('staff.show');
+    Route::get('/staff/{staff}/edit', [StaffController::class, 'edit'])->name('staff.edit');
+    Route::put('/staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+    Route::delete('/staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
+    Route::get('/get-districts/{provinceId}', [StaffController::class, 'getDistricts'])->name('get.districts');
 });
-
 //End Staff All Route
 
 // routes/web.php
@@ -172,8 +189,13 @@ Route::prefix('admin')->group(function () {
 
 //End of project Route
 //Start of who-we-are Route
-Route::get('who-we-are', [WhoWeAreController::class,'edit'])->name('who-we-are.edit');
-Route::put('who-we-are', [WhoWeAreController::class,'update'])->name('who-we-are.update');;
+// Admin routes
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/who-we-are/edit', [WhoWeAreController::class, 'edit'])->name('who-we-are.edit');
+    Route::put('/who-we-are/update', [WhoWeAreController::class, 'update'])->name('who-we-are.update');
+});
+
+
 //End of project who-we-are Route
 
 //Start About-us all Route
@@ -189,12 +211,12 @@ Route::delete('about-us/achievement/{id}',[AboutUsController::class,'deleteAchie
 Route::resource('leadership-groups', LeadershipGroupController::class);
 Route::post('leadership-groups/status/{id}', [LeadershipGroupController::class,'changeStatus']);
 
-// ✅ Resource Routes
-Route::resource('leaders', LeaderController::class);
 
-// ✅ Status Toggle (AJAX)
-Route::post('/leaders/status/{id}', [LeaderController::class, 'changeStatus'])
-     ->name('leaders.status');//End About us Route
+// routes/web.php - Add this route at the top for AJAX handling
+Route::resource('leaders', LeaderController::class);
+Route::post('/leaders/status/{id}', [LeaderController::class, 'changeStatus'])->name('leaders.status');
+
+     //End About us Route
 //start Director message all route
 Route::prefix('admin')->name('admin.')->group(function () {
 
@@ -221,9 +243,7 @@ Route::prefix('admin')->group(function () {
 });
 //End sit Setting All Route
 //Start ProcurmentController all Route
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('procurements', ProcurementController::class);
-});
+
 //End ProcurmentController all Route
 //Start BlogController all Route
 
@@ -266,29 +286,42 @@ Route::prefix('admin')->group(function(){
     Route::get('get-projects/{category_id}', [GalleryController::class,'getProjects'])
         ->name('admin.get.projects');
 });
-//End GalleryController all Route
 
-Route::prefix('admin')->group(function(){
-
-    Route::get('/messages', [ContactController::class, 'index'])->name('admin.messages.index');
-
-    Route::get('/messages/{id}', [ContactController::class, 'show'])->name('admin.messages.show');
-
-    // ✅ DELETE ROUTE
-    Route::delete('/messages/{id}', [ContactController::class, 'destroy'])
-        ->name('admin.messages.destroy');
-
+// Admin Routes (Protected by auth middleware)
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/messages', [ContactController::class, 'index'])->name('messages.index');
+    Route::get('/messages/export', [ContactController::class, 'export'])->name('messages.export');
+    Route::get('/messages/{id}', [ContactController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{id}/reply', [ContactController::class, 'reply'])->name('messages.reply');
+    Route::post('/messages/{id}/quick-reply', [ContactController::class, 'quickReply'])->name('messages.quick-reply');
+    Route::delete('/messages/{id}', [ContactController::class, 'destroy'])->name('messages.destroy');
+    Route::post('/messages/bulk-delete', [ContactController::class, 'bulkDelete'])->name('messages.bulk-delete');
+    Route::get('/notifications', [ContactController::class, 'notifications'])->name('notifications');
+    Route::post('/messages/{id}/mark-read', [ContactController::class, 'markAsRead'])->name('messages.mark-read');
 });
 
-Route::post('/admin/messages/{id}/reply', [ContactController::class, 'reply'])
-    ->name('admin.messages.reply');
 
 
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    // Beneficiary routes
+    Route::get('/beneficiaries', [BeneficiaryController::class, 'index'])->name('beneficiaries.index');
+    Route::post('/beneficiaries', [BeneficiaryController::class, 'store'])->name('beneficiaries.store');
+    Route::get('/beneficiaries/{beneficiary}', [BeneficiaryController::class, 'show'])->name('beneficiaries.show');
+    Route::get('/beneficiaries/{beneficiary}/edit', [BeneficiaryController::class, 'edit'])->name('beneficiaries.edit');
+    Route::put('/beneficiaries/{beneficiary}', [BeneficiaryController::class, 'update'])->name('beneficiaries.update');
+    Route::delete('/beneficiaries/{beneficiary}', [BeneficiaryController::class, 'destroy'])->name('beneficiaries.destroy');
+    
+    // AJAX routes
+    Route::get('/beneficiaries/get-districts/{provinceId}', [BeneficiaryController::class, 'getDistricts']);
+    Route::get('/beneficiaries/get-villages/{districtId}', [BeneficiaryController::class, 'getVillages']);
+});
 
 
-Route::get('/admin/notifications', [ContactController::class, 'notifications']);
-Route::post('/admin/messages/{id}/mark-read', [ContactController::class, 'markAsRead']);
-
+// Add these routes for AJAX searching
+Route::get('/admin/search-beneficiaries', [App\Http\Controllers\ProjectController::class, 'searchBeneficiaries'])->name('admin.search.beneficiaries');
+Route::get('/admin/search-staff', [App\Http\Controllers\ProjectController::class, 'searchStaff'])->name('admin.search.staff');
+Route::patch('/admin/hero/{id}/toggle-status', [HeroSliderController::class, 'toggleStatus'])->name('hero.toggle-status');
 });
 
 

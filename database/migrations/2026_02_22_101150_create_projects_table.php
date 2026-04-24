@@ -27,7 +27,6 @@ return new class extends Migration
         $table->date('start_date');
         $table->date('end_date')->nullable();
 
-        $table->integer('beneficiaries')->default(0);
 
         $table->enum('status', ['ongoing','completed','planned'])->default('ongoing');
 

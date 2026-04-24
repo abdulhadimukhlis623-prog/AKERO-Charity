@@ -1,4 +1,5 @@
 <?php
+// File: database/migrations/xxxx_xx_xx_create_contact_messages_table.php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,38 +7,28 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-   public function up()
-{
-    Schema::create('contact_messages', function (Blueprint $table) {
-        $table->id();
+    public function up()
+    {
+        Schema::create('contact_messages', function (Blueprint $table) {
+            $table->id();
+            $table->string('reference_number', 50)->unique()->index();
+            $table->string('name', 100);
+            $table->string('email', 255);
+            $table->string('subject', 255);
+            $table->text('message');
+            $table->enum('status', ['unread', 'read', 'replied'])->default('unread')->index();
+            $table->ipAddress('ip_address')->nullable();
+            $table->text('user_agent')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamp('replied_at')->nullable();
+            $table->timestamps();
+            
+            $table->index(['status', 'created_at']);
+            $table->index('email');
+        });
+    }
 
-        $table->string('name');
-        $table->string('email');
-        $table->string('subject');
-        $table->text('message');
-
-        // Status system
-        $table->enum('status', ['unread', 'read', 'replied'])->default('unread');
-
-        // Security tracking
-        $table->ipAddress('ip_address')->nullable();
-        $table->text('user_agent')->nullable();
-
-        // Admin actions
-        $table->timestamp('read_at')->nullable();
-        $table->timestamp('replied_at')->nullable();
-
-        $table->timestamps();
-    });
-}
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('contact_messages');
     }

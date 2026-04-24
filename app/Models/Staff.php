@@ -40,4 +40,32 @@ class Staff extends Model
     {
         return $query->where('status', 1);
     }
+
+    /**
+     * Beneficiaries assigned to this staff member (through projects)
+     */
+    public function beneficiaries()
+    {
+        return $this->belongsToMany(Beneficiary::class, 'beneficiary_project', 'assigned_staff_id', 'beneficiary_id')
+                    ->withPivot('project_id', 'assistance_type', 'notes')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Projects where this staff member is assigned to beneficiaries
+     */
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'beneficiary_project', 'assigned_staff_id', 'project_id')
+                    ->withPivot('beneficiary_id', 'assistance_type', 'notes')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Get full name attribute
+     */
+    public function getFullNameAttribute()
+    {
+        return $this->first_name . ' ' . $this->last_name;
+    }
 }
