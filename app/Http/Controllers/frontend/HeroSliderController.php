@@ -14,6 +14,27 @@ class HeroSliderController extends Controller
         return view('admin.hero.index', compact('sliders'));
     }
 
+    // ADD THIS METHOD - For AJAX edit request
+    public function edit($id)
+    {
+        $slider = HeroSlider::findOrFail($id);
+        
+        if (request()->ajax()) {
+            return response()->json([
+                'id' => $slider->id,
+                'title' => $slider->title,
+                'subtitle' => $slider->subtitle,
+                'description' => $slider->description,
+                'button_text' => $slider->button_text,
+                'button_link' => $slider->button_link,
+                'status' => $slider->status,
+                'image' => $slider->image
+            ]);
+        }
+        
+        return view('admin.hero.edit', compact('slider'));
+    }
+
     public function store(Request $request)
     {
         $request->validate([

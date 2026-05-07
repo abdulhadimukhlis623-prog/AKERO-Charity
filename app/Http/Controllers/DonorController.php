@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Donor;
 use App\Models\Category;
 use App\Models\DonationSetting;
-use App\Models\Province;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,107 +12,112 @@ class DonorController extends Controller
 {
     public function index()
     {
-        $donors = Donor::with(['category','province'])->latest()->get();
+        $donors = Donor::with(['category'])->latest()->get();
         $categories = Category::all();
-        $provinces = Province::all();
 
-        return view('admin.donors.index', compact('donors','categories','provinces'));
+        return view('admin.donors.index', compact('donors', 'categories'));
     }
 
     public function store(Request $request)
     {
         try {
-
             $request->validate([
                 'category_id' => 'required',
                 'name' => 'required|min:3',
                 'email' => 'nullable|email|unique:donors,email',
+                'phone' => 'nullable|string|max:20',
                 'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
             ]);
 
             $data = $request->all();
 
-            if($request->hasFile('photo')){
-                $data['photo'] = $request->file('photo')->store('donors','public');
+            if ($request->hasFile('photo')) {
+                $data['photo'] = $request->file('photo')->store('donors', 'public');
             }
 
             $data['status'] = 1;
 
-            Donor::create($data);
+            $donor = Donor::create($data);
 
-            return response()->json(['success'=>true,'message'=>'Donor added successfully']);
-
-        } catch (\Exception $e){
-            return response()->json(['success'=>false,'message'=>$e->getMessage()]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Donor added successfully',
+                'donor' => $donor->load('category')
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
         }
     }
 
     public function edit($id)
     {
-        return response()->json(Donor::findOrFail($id));
+        return response()->json(Donor::with('category')->findOrFail($id));
     }
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
         try {
-
             $donor = Donor::findOrFail($id);
 
             $request->validate([
                 'category_id' => 'required',
                 'name' => 'required|min:3',
-                'email' => 'nullable|email|unique:donors,email,'.$id,
+                'email' => 'nullable|email|unique:donors,email,' . $id,
+                'phone' => 'nullable|string|max:20',
                 'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
             ]);
 
             $data = $request->all();
 
-            if($request->hasFile('photo')){
-                if($donor->photo){
+            if ($request->hasFile('photo')) {
+                if ($donor->photo) {
                     Storage::disk('public')->delete($donor->photo);
                 }
-                $data['photo'] = $request->file('photo')->store('donors','public');
+                $data['photo'] = $request->file('photo')->store('donors', 'public');
             }
 
             $donor->update($data);
 
-            return response()->json(['success'=>true,'message'=>'Updated successfully']);
-
-        } catch (\Exception $e){
-            return response()->json(['success'=>false,'message'=>$e->getMessage()]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Updated successfully',
+                'donor' => $donor->load('category')
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
         }
     }
 
     public function destroy($id)
     {
-        $d = Donor::findOrFail($id);
+        $donor = Donor::findOrFail($id);
 
-        if($d->photo){
-            Storage::disk('public')->delete($d->photo);
+        if ($donor->photo) {
+            Storage::disk('public')->delete($donor->photo);
         }
 
-        $d->delete();
+        $donor->delete();
 
-        return response()->json(['success'=>true,'message'=>'Deleted successfully']);
+        return response()->json(['success' => true, 'message' => 'Deleted successfully']);
     }
 
     public function changeStatus($id)
-{
-    $d = Donor::findOrFail($id);
+    {
+        $donor = Donor::findOrFail($id);
+        $donor->status = !$donor->status;
+        $donor->save();
 
-    $d->status = !$d->status;
-    $d->save();
-
-    return response()->json([
-        'success' => true,
-        'message' => $d->status ? 'Activated' : 'Inactivated'
-    ]);
-}
+        return response()->json([
+            'success' => true,
+            'message' => $donor->status ? 'Donor activated successfully' : 'Donor inactivated successfully',
+            'status' => $donor->status
+        ]);
+    }
 
     public function show($id)
     {
-        $donor = Donor::with(['category','province'])->findOrFail($id);
-        return view('admin.donors.show', compact('donor'));
+        $donor = Donor::with('category')->findOrFail($id);
+        return response()->json($donor);
     }
 
     public function DonationSettingEdit()
@@ -131,24 +135,23 @@ class DonorController extends Controller
         return view('admin.donors.DonationSetting_Edit', compact('setting'));
     }
 
-   public function DonationSettingUpdate(Request $request)
-{
-    $request->validate([
-        'bank_name' => 'required|min:3',
-        'account_name' => 'required|min:3',
-        'account_number' => 'required|numeric',
-        'account_currency' => 'required'
-    ]);
+    public function DonationSettingUpdate(Request $request)
+    {
+        $request->validate([
+            'bank_name' => 'required|min:3',
+            'account_name' => 'required|min:3',
+            'account_number' => 'required|numeric',
+            'account_currency' => 'required'
+        ]);
 
-    $setting = DonationSetting::first();
+        $setting = DonationSetting::first();
 
-    if(!$setting){
-        $setting = new DonationSetting();
+        if (!$setting) {
+            $setting = new DonationSetting();
+        }
+
+        $setting->update($request->all());
+
+        return back()->with('success', 'Updated successfully.');
     }
-
-    $setting->update($request->all());
-
-    return back()->with('success','Updated successfully.');
-}
-
 }

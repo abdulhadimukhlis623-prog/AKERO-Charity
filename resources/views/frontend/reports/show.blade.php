@@ -2,446 +2,557 @@
 
 @section('home')
 
-<div class="report-details-page">
-
-<div class="container py-5">
-
-<!-- BREADCRUMB -->
-
-
-<div class="row g-5">
-
-    <!-- LEFT CONTENT - MAIN -->
-    <div class="col-lg-8">
-        <div class="report-main-content">
-            <span class="report-badge">Annual Report</span>
-            <h1 class="report-title display-5 fw-bold mt-3">{{ $report->title }}</h1>
-            <div class="title-divider"></div>
-
-            <div class="report-meta">
-                <span class="meta-item">
-                    <i class="bi bi-calendar3-fill"></i>
-                    {{ \Carbon\Carbon::parse($report->published_at)->format('F d, Y') }}
-                </span>
-                <span class="meta-item">
-                    <i class="bi bi-eye-fill"></i>
-                    {{ number_format($report->views) }} Views
-                </span>
-                <span class="meta-item">
-                    <i class="bi bi-person-fill"></i>
-                    {{ $report->user->name ?? 'Admin' }}
-                </span>
-                <span class="meta-item">
-                    <i class="bi bi-file-pdf-fill"></i>
-                    PDF Document
-                </span>
+<!-- Professional & Advanced Report Details Page -->
+<div class="report-details-page-advanced">
+    <!-- Hero Section -->
+    <div class="report-details-hero">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <div class="hero-badge">
+                        <i class="bi bi-file-text-fill"></i> {{ $report->type ?? 'Annual Report' }}
+                    </div>
+                    <h1 class="hero-title">{{ $report->title }}</h1>
+                    <div class="hero-meta">
+                        <span><i class="bi bi-person-circle"></i> {{ $report->user->name ?? 'Admin' }}</span>
+                        <span><i class="bi bi-calendar3"></i> {{ \Carbon\Carbon::parse($report->published_at)->format('M d, Y') }}</span>
+                        <span><i class="bi bi-eye"></i> {{ number_format($report->views) }} views</span>
+                        <span><i class="bi bi-download"></i> {{ number_format($report->downloads ?? 0) }} downloads</span>
+                    </div>
+                    
+                </div>
             </div>
+        </div>
+         <div class="hero-wave">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120">
+                <path fill="#f8f9fa" fill-opacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+            </svg>
+        </div>
+    </div>
 
-            <div class="report-description-wrapper">
-                <p class="report-description">
-                    {{ $report->description }}
-                </p>
-            </div>
-
-            <div class="report-actions">
-                <a href="{{ route('reports.download', $report->id) }}" class="btn-download">
-                    <i class="bi bi-download"></i>
-                    Download Full Report
-                    <i class="bi bi-arrow-right-short"></i>
+    <div class="container py-5">
+        <div class="row g-5" id="mainContentRow">
+            <!-- Main Content - Left Column -->
+            <div class="col-lg-8" id="leftColumn">
+                <!-- Back Button -->
+                <a href="{{ route('reports.index') }}" class="back-btn-advanced">
+                    <i class="bi bi-arrow-left-short"></i> Back to Reports
                 </a>
-                <button onclick="copyReportLink()" class="btn-share">
-                    <i class="bi bi-share-fill"></i>
-                    Share Report
-                </button>
-            </div>
 
-            <!-- Additional Content if needed -->
-            @if($report->summary ?? false)
-            <div class="report-summary mt-4">
-                <h4><i class="bi bi-journal-text"></i> Executive Summary</h4>
-                <p>{{ $report->summary }}</p>
-            </div>
-            @endif
-        </div>
-    </div>
-
-    <!-- RIGHT SIDEBAR -->
-    <div class="col-lg-4">
-        <div class="report-sidebar">
-            
-            <!-- Report Image -->
-            <div class="report-image-box">
-                @if($report->image)
-                    <img src="{{ asset('storage/'.$report->image) }}" alt="{{ $report->title }}">
-                @else
-                    <div class="report-image-placeholder">
-                        <i class="bi bi-file-pdf-fill"></i>
-                        <span>No Image Available</span>
-                    </div>
-                @endif
-            </div>
-
-            <!-- Report Information Card -->
-            <div class="report-info-card">
-                <h5 class="card-title">
-                    <i class="bi bi-info-circle-fill"></i>
-                    Report Information
-                </h5>
-                
-                <div class="info-item">
-                    <div class="info-icon">
-                        <i class="bi bi-calendar-check"></i>
-                    </div>
-                    <div class="info-details">
-                        <span>Published Date</span>
-                        <strong>{{ \Carbon\Carbon::parse($report->published_at)->format('F d, Y') }}</strong>
-                    </div>
+                <!-- Featured Image -->
+                <div class="featured-image-wrapper">
+                    @if($report->image)
+                        <img src="{{ asset('storage/'.$report->image) }}" alt="{{ $report->title }}" class="featured-image-advanced">
+                    @else
+                        <div class="featured-image-placeholder">
+                            <i class="bi bi-file-pdf-fill"></i>
+                            <span>{{ $report->title }}</span>
+                        </div>
+                    @endif
                 </div>
 
-                <div class="info-item">
-                    <div class="info-icon">
-                        <i class="bi bi-eye"></i>
+                <!-- Report Description -->
+                <div class="report-content-advanced">
+                    <p class="report-description-text">{{ $report->description }}</p>
+                    
+                    @if($report->summary ?? false)
+                    <div class="report-summary-box">
+                        <h4><i class="bi bi-journal-text"></i> Executive Summary</h4>
+                        <p>{{ $report->summary }}</p>
                     </div>
-                    <div class="info-details">
-                        <span>Total Views</span>
-                        <strong>{{ number_format($report->views) }}</strong>
+                    @endif
+
+                    @if($report->content ?? false)
+                    <div class="report-full-content">
+                        {!! $report->content !!}
                     </div>
+                    @endif
                 </div>
 
-                <div class="info-item">
-                    <div class="info-icon">
+                <!-- Report Actions -->
+                <div class="report-actions-advanced">
+                    <a href="{{ route('reports.download', $report->id) }}" class="btn-download-advanced">
                         <i class="bi bi-download"></i>
-                    </div>
-                    <div class="info-details">
-                        <span>Total Downloads</span>
-                        <strong>{{ number_format($report->downloads ?? 0) }}</strong>
-                    </div>
-                </div>
-
-                <div class="info-item">
-                    <div class="info-icon">
-                        <i class="bi bi-file-text"></i>
-                    </div>
-                    <div class="info-details">
-                        <span>File Type</span>
-                        <strong>PDF Document</strong>
-                    </div>
+                        Download Full Report
+                        <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                    <button onclick="copyReportLink()" class="btn-share-advanced">
+                        <i class="bi bi-share-fill"></i>
+                        Share Report
+                    </button>
                 </div>
             </div>
 
-            <!-- Quick Stats Card -->
-            <div class="report-stats-card">
-                <div class="stat-item">
-                    <div class="stat-number">{{ date('Y') }}</div>
-                    <div class="stat-label">Publication Year</div>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <div class="stat-number">{{ $report->pages ?? 'N/A' }}</div>
-                    <div class="stat-label">Total Pages</div>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <div class="stat-number">{{ $report->file_size ?? '2.5' }} MB</div>
-                    <div class="stat-label">File Size</div>
-                </div>
-            </div>
+            <!-- Sidebar - Right Column (Sticky) -->
+            <div class="col-lg-4" id="rightColumn">
+                <div class="report-sidebar-advanced" id="stickyCard">
+                    <!-- Report Information Card -->
+                    <div class="sidebar-widget">
+                        <h4 class="widget-title">
+                            <i class="bi bi-info-circle-fill"></i> Report Information
+                        </h4>
+                        
+                        <div class="info-item-advanced">
+                            <div class="info-icon-advanced">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <div class="info-details-advanced">
+                                <span>Published Date</span>
+                                <strong>{{ \Carbon\Carbon::parse($report->published_at)->format('F d, Y') }}</strong>
+                            </div>
+                        </div>
 
-            <!-- Related Reports (Optional) -->
-            @if(isset($relatedReports) && $relatedReports->count() > 0)
-            <div class="related-reports">
-                <h6><i class="bi bi-files"></i> Related Reports</h6>
-                <ul class="related-list">
-                    @foreach($relatedReports as $related)
-                    <li>
-                        <a href="{{ route('reports.show', $related->id) }}">
-                            <i class="bi bi-file-pdf"></i>
-                            {{ Str::limit($related->title, 40) }}
-                        </a>
-                    </li>
-                    @endforeach
-                </ul>
+                        <div class="info-item-advanced">
+                            <div class="info-icon-advanced">
+                                <i class="bi bi-eye"></i>
+                            </div>
+                            <div class="info-details-advanced">
+                                <span>Total Views</span>
+                                <strong>{{ number_format($report->views) }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item-advanced">
+                            <div class="info-icon-advanced">
+                                <i class="bi bi-download"></i>
+                            </div>
+                            <div class="info-details-advanced">
+                                <span>Total Downloads</span>
+                                <strong>{{ number_format($report->downloads ?? 0) }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item-advanced">
+                            <div class="info-icon-advanced">
+                                <i class="bi bi-file-text"></i>
+                            </div>
+                            <div class="info-details-advanced">
+                                <span>File Type</span>
+                                <strong>PDF Document</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item-advanced">
+                            <div class="info-icon-advanced">
+                                <i class="bi bi-file-earmark"></i>
+                            </div>
+                            <div class="info-details-advanced">
+                                <span>File Size</span>
+                                <strong>{{ $report->file_size ?? '2.5 MB' }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Card -->
+                    <div class="stats-card-advanced">
+                        <div class="stats-row">
+                            <div class="stats-item">
+                                <div class="stats-number">{{ $report->pages ?? 'N/A' }}</div>
+                                <div class="stats-label">Total Pages</div>
+                            </div>
+                            <div class="stats-divider"></div>
+                            <div class="stats-item">
+                                <div class="stats-number">{{ date('Y') }}</div>
+                                <div class="stats-label">Year Published</div>
+                            </div>
+                            <div class="stats-divider"></div>
+                            <div class="stats-item">
+                                <div class="stats-number">{{ $report->language ?? 'English' }}</div>
+                                <div class="stats-label">Language</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Share Section -->
+                    <div class="sidebar-widget">
+                        <h4 class="widget-title">
+                            <i class="bi bi-share-fill"></i> Share This Report
+                        </h4>
+                        <div class="share-buttons-advanced">
+                            <a target="_blank" href="https://wa.me/?text={{ urlencode($report->title) }}%20{{ url()->current() }}" class="share-btn-advanced whatsapp" title="Share on WhatsApp">
+                                <i class="bi bi-whatsapp"></i>
+                                <span>WhatsApp</span>
+                            </a>
+                            <a target="_blank" href="https://twitter.com/intent/tweet?text={{ urlencode($report->title) }}&url={{ url()->current() }}" class="share-btn-advanced twitter" title="Share on Twitter">
+                                <i class="bi bi-twitter-x"></i>
+                                <span>Twitter</span>
+                            </a>
+                            <a target="_blank" href="https://www.facebook.com/sharer/sharer.php?u={{ url()->current() }}" class="share-btn-advanced facebook" title="Share on Facebook">
+                                <i class="bi bi-facebook"></i>
+                                <span>Facebook</span>
+                            </a>
+                            <a target="_blank" href="https://www.linkedin.com/shareArticle?mini=true&url={{ url()->current() }}&title={{ urlencode($report->title) }}" class="share-btn-advanced linkedin" title="Share on LinkedIn">
+                                <i class="bi bi-linkedin"></i>
+                                <span>LinkedIn</span>
+                            </a>
+                            <button onclick="copyReportLink()" class="share-btn-advanced copy" title="Copy link">
+                                <i class="bi bi-link-45deg"></i>
+                                <span>Copy Link</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Related Reports -->
+                    @if(isset($relatedReports) && $relatedReports->count() > 0)
+                    <div class="sidebar-widget">
+                        <h4 class="widget-title">
+                            <i class="bi bi-files"></i> Related Reports
+                        </h4>
+                        <div class="related-reports-list">
+                            @foreach($relatedReports as $related)
+                            <a href="{{ route('reports.show', $related->id) }}" class="related-report-item">
+                                <i class="bi bi-file-pdf-fill"></i>
+                                <div class="related-report-info">
+                                    <h6>{{ Str::limit($related->title, 45) }}</h6>
+                                    <span>{{ \Carbon\Carbon::parse($related->published_at)->format('M d, Y') }}</span>
+                                </div>
+                                <i class="bi bi-arrow-right-short"></i>
+                            </a>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    <!-- Newsletter Widget -->
+                    <div class="sidebar-widget newsletter-widget">
+                        <div class="newsletter-icon">
+                            <i class="bi bi-envelope-paper-fill"></i>
+                        </div>
+                        <h4>Subscribe to Updates</h4>
+                        <p>Get notified when new reports are published</p>
+                        <form class="sidebar-newsletter-form" id="sidebarNewsletterForm">
+                            <input type="email" placeholder="Your email address" required>
+                            <button type="submit">Subscribe <i class="bi bi-arrow-right-short"></i></button>
+                        </form>
+                    </div>
+                </div>
             </div>
-            @endif
         </div>
-    </div>
 
+        <!-- Related Reports Section (Alternative) -->
+        @if(isset($relatedReports) && $relatedReports->count() > 0 && false)
+        <div class="related-reports-section">
+            <div class="section-header-advanced text-center">
+                <span class="section-badge-advanced">
+                    <i class="bi bi-diagram-3-fill"></i> You May Also Like
+                </span>
+                <h2 class="section-title-advanced">Related Reports</h2>
+                <p class="section-description-advanced">
+                    Explore more reports from our publication library
+                </p>
+                <div class="title-decoration">
+                    <span></span>
+                    <i class="bi bi-file-text-fill"></i>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                @foreach($relatedReports as $related)
+                <div class="col-lg-4 col-md-6">
+                    <a href="{{ route('reports.show', $related->id) }}" class="related-card-link">
+                        <div class="related-card-advanced">
+                            <div class="related-card-image">
+                                @if($related->image)
+                                    <img src="{{ asset('storage/'.$related->image) }}" alt="{{ $related->title }}">
+                                @else
+                                    <div class="related-image-placeholder">
+                                        <i class="bi bi-file-pdf-fill"></i>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="related-card-content">
+                                <h5>{{ Str::limit($related->title, 55) }}</h5>
+                                <div class="related-card-meta">
+                                    <span><i class="bi bi-calendar3"></i> {{ \Carbon\Carbon::parse($related->published_at)->format('M d, Y') }}</span>
+                                    <span><i class="bi bi-eye"></i> {{ number_format($related->views) }}</span>
+                                </div>
+                                <div class="read-more-link">
+                                    Read Report <i class="bi bi-arrow-right-short"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+    </div>
 </div>
 
-<!-- COPY NOTIFICATION -->
-<div id="copyNotification" class="copy-notification">
+<!-- Copy Notification -->
+<div id="copyNotification" class="copy-notification-advanced">
     <i class="bi bi-check-circle-fill"></i>
     Report link copied to clipboard!
 </div>
 
-</div>
-</div>
-
 <style>
-/* ===== GLOBAL STYLES ===== */
-.report-details-page {
-    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-    min-height: 100vh;
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+.report-details-page-advanced {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+    overflow-x: hidden;
 }
 
-/* ===== BREADCRUMB ===== */
-.report-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 12px 20px;
-    background: white;
-    border-radius: 50px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-    margin-bottom: 30px;
+/* Hero Section */
+.report-details-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+    position: relative;
+    padding: 70px 0 100px;
+    color: white;
+    overflow: hidden;
 }
 
-.report-breadcrumb a {
-    color: #0d6efd;
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.3s;
+.report-details-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    opacity: 0.1;
+}
+
+.hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-}
-
-.report-breadcrumb a:hover {
-    color: #0a58ca;
-}
-
-.report-breadcrumb span {
-    color: #adb5bd;
-}
-
-.report-breadcrumb .active {
-    color: #6c757d;
-    font-weight: 500;
-}
-
-/* ===== MAIN CONTENT ===== */
-.report-main-content {
-    background: white;
-    border-radius: 28px;
-    padding: 35px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-}
-
-.report-badge {
-    display: inline-block;
-    background: rgba(13, 110, 253, 0.1);
-    color: #0d6efd;
-    padding: 5px 15px;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    padding: 8px 20px;
     border-radius: 50px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 25px;
 }
 
-.report-title {
-    color: #1e2a3a;
+.hero-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     margin-bottom: 20px;
     line-height: 1.3;
 }
 
-.title-divider {
-    width: 60px;
-    height: 3px;
-    background: linear-gradient(90deg, #0d6efd, #86b7fe);
-    margin: 15px 0;
-    border-radius: 3px;
-}
-
-/* Report Meta */
-.report-meta {
+.hero-meta {
     display: flex;
+    justify-content: center;
+    gap: 25px;
     flex-wrap: wrap;
-    gap: 20px;
-    margin: 25px 0;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.85rem;
+    color: #cbd5e1;
 }
 
-.meta-item {
+.hero-meta span {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    color: #6c757d;
-    font-size: 0.9rem;
+    gap: 6px;
 }
 
-.meta-item i {
+.hero-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    line-height: 0;
+}
+
+/* Container */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* Back Button */
+.back-btn-advanced {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    padding: 8px 20px;
+    border-radius: 50px;
     color: #0d6efd;
-    font-size: 1rem;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.85rem;
+    margin-bottom: 30px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Report Description */
-.report-description-wrapper {
+.back-btn-advanced:hover {
+    transform: translateX(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    color: #0a58ca;
+}
+
+/* Featured Image */
+.featured-image-wrapper {
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 35px;
+    box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+}
+
+.featured-image-advanced {
+    width: 100%;
+    transition: transform 0.5s ease;
+}
+
+.featured-image-wrapper:hover .featured-image-advanced {
+    transform: scale(1.02);
+}
+
+.featured-image-placeholder {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    padding: 60px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.featured-image-placeholder i {
+    font-size: 4rem;
+    color: #dc3545;
+}
+
+.featured-image-placeholder span {
+    font-size: 1rem;
+    color: #475569;
+}
+
+/* Report Content */
+.report-content-advanced {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.report-description-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #334155;
+    margin-bottom: 25px;
+}
+
+.report-summary-box {
+    background: #f8fafc;
+    border-radius: 20px;
+    padding: 25px;
     margin: 20px 0;
 }
 
-.report-description {
-    color: #4a5568;
-    line-height: 1.7;
-    font-size: 1.05rem;
-    margin-bottom: 0;
-}
-
-/* Report Actions */
-.report-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-top: 30px;
-}
-
-.btn-download {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: linear-gradient(135deg, #28a745, #1e7e34);
-    color: white;
-    padding: 12px 28px;
-    border-radius: 50px;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-download:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
-    color: white;
-}
-
-.btn-download i {
-    font-size: 1.1rem;
-}
-
-.btn-share {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: white;
-    color: #1e2a3a;
-    padding: 12px 28px;
-    border-radius: 50px;
-    text-decoration: none;
-    font-weight: 600;
-    border: 1px solid #dee2e6;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.btn-share:hover {
-    background: #f8f9fa;
-    transform: translateY(-2px);
-    border-color: #0d6efd;
-}
-
-/* Report Summary */
-.report-summary {
-    background: #f8f9fa;
-    border-radius: 20px;
-    padding: 25px;
-    margin-top: 30px;
-}
-
-.report-summary h4 {
+.report-summary-box h4 {
     font-weight: 700;
-    color: #1e2a3a;
+    color: #0f172a;
     margin-bottom: 15px;
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.report-summary h4 i {
+.report-summary-box h4 i {
     color: #0d6efd;
 }
 
-.report-summary p {
-    color: #4a5568;
+.report-summary-box p {
+    color: #475569;
     line-height: 1.7;
     margin-bottom: 0;
 }
 
-/* ===== SIDEBAR ===== */
-.report-sidebar {
-    position: sticky;
-    top: 20px;
+.report-full-content {
+    margin-top: 25px;
 }
 
-/* Report Image */
-.report-image-box {
-    background: white;
-    border-radius: 24px;
-    overflow: hidden;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-    margin-bottom: 25px;
-    text-align: center;
-    background: #f8f9fa;
-}
-
-.report-image-box img {
-    width: 100%;
-    height: auto;
-    max-height: 280px;
-    object-fit: contain;
-    display: block;
-    transition: transform 0.3s ease;
-}
-
-.report-image-box:hover img {
-    transform: scale(1.02);
-}
-
-.report-image-placeholder {
-    padding: 60px 20px;
-    text-align: center;
-    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-}
-
-.report-image-placeholder i {
-    font-size: 3rem;
-    color: #dc3545;
-    display: block;
-    margin-bottom: 10px;
-}
-
-.report-image-placeholder span {
-    color: #6c757d;
-    font-size: 0.9rem;
-}
-
-/* Info Card */
-.report-info-card {
-    background: white;
-    border-radius: 24px;
-    padding: 25px;
-    margin-bottom: 25px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-}
-
-.report-info-card .card-title {
-    font-weight: 700;
-    color: #1e2a3a;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 2px solid #f0f0f0;
+/* Report Actions */
+.report-actions-advanced {
     display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn-download-advanced {
+    display: inline-flex;
     align-items: center;
     gap: 10px;
+    background: linear-gradient(135deg, #198754, #157347);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
 }
 
-.report-info-card .card-title i {
+.btn-download-advanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(25, 135, 84, 0.3);
+    color: white;
+}
+
+.btn-share-advanced {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    color: #1e293b;
+    padding: 12px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-share-advanced:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+    border-color: #0d6efd;
+}
+
+/* Sidebar - Sticky */
+.report-sidebar-advanced {
+    /* No default positioning - handled by JS */
+}
+
+.sidebar-widget {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.widget-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #eef2f6;
+}
+
+.widget-title i {
     color: #0d6efd;
 }
 
-.info-item {
+/* Info Items */
+.info-item-advanced {
     display: flex;
     align-items: center;
     gap: 15px;
@@ -449,11 +560,11 @@
     border-bottom: 1px solid #f0f0f0;
 }
 
-.info-item:last-child {
+.info-item-advanced:last-child {
     border-bottom: none;
 }
 
-.info-icon {
+.info-icon-advanced {
     width: 40px;
     height: 40px;
     background: rgba(13, 110, 253, 0.1);
@@ -463,254 +574,490 @@
     justify-content: center;
 }
 
-.info-icon i {
+.info-icon-advanced i {
     font-size: 1.2rem;
     color: #0d6efd;
 }
 
-.info-details {
+.info-details-advanced {
     flex: 1;
 }
 
-.info-details span {
+.info-details-advanced span {
     display: block;
-    font-size: 0.75rem;
-    color: #6c757d;
+    font-size: 0.7rem;
+    color: #64748b;
     margin-bottom: 4px;
 }
 
-.info-details strong {
-    font-size: 1rem;
-    color: #1e2a3a;
+.info-details-advanced strong {
+    font-size: 0.95rem;
+    color: #0f172a;
 }
 
 /* Stats Card */
-.report-stats-card {
-    background: linear-gradient(135deg, #0a2540, #1e3a5f);
-    border-radius: 24px;
+.stats-card-advanced {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border-radius: 20px;
     padding: 25px;
     margin-bottom: 25px;
+}
+
+.stats-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     text-align: center;
-    color: white;
 }
 
-.stat-item {
+.stats-item {
     flex: 1;
 }
 
-.stat-number {
-    font-size: 1.5rem;
+.stats-number {
+    font-size: 1.3rem;
     font-weight: 800;
+    color: #ffc107;
     margin-bottom: 5px;
 }
 
-.stat-label {
+.stats-label {
     font-size: 0.7rem;
-    opacity: 0.8;
+    color: #94a3b8;
 }
 
-.stat-divider {
+.stats-divider {
     width: 1px;
     height: 40px;
     background: rgba(255, 255, 255, 0.2);
 }
 
-/* Related Reports */
-.related-reports {
-    background: white;
-    border-radius: 24px;
-    padding: 25px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+/* Share Buttons */
+.share-buttons-advanced {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.related-reports h6 {
-    font-weight: 700;
-    color: #1e2a3a;
-    margin-bottom: 15px;
+.share-btn-advanced {
     display: flex;
     align-items: center;
-    gap: 8px;
-}
-
-.related-reports h6 i {
-    color: #0d6efd;
-}
-
-.related-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.related-list li {
-    margin-bottom: 12px;
-}
-
-.related-list li a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #4a5568;
+    gap: 12px;
+    padding: 10px 18px;
+    border-radius: 12px;
     text-decoration: none;
     font-size: 0.85rem;
-    transition: all 0.3s;
-    padding: 8px 0;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    width: 100%;
 }
 
-.related-list li a:hover {
-    color: #0d6efd;
+.share-btn-advanced i {
+    font-size: 1.2rem;
+}
+
+.share-btn-advanced.whatsapp {
+    background: #25D366;
+    color: white;
+}
+
+.share-btn-advanced.twitter {
+    background: #000000;
+    color: white;
+}
+
+.share-btn-advanced.facebook {
+    background: #1877F2;
+    color: white;
+}
+
+.share-btn-advanced.linkedin {
+    background: #0077B5;
+    color: white;
+}
+
+.share-btn-advanced.copy {
+    background: #64748b;
+    color: white;
+}
+
+.share-btn-advanced:hover {
+    transform: translateX(5px);
+    filter: brightness(1.05);
+}
+
+/* Related Reports List */
+.related-reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.related-report-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    background: #f8fafc;
+}
+
+.related-report-item:hover {
+    background: #eef2ff;
     transform: translateX(5px);
 }
 
-.related-list li a i {
+.related-report-item i:first-child {
+    font-size: 1.5rem;
     color: #dc3545;
 }
 
+.related-report-info {
+    flex: 1;
+}
+
+.related-report-info h6 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 3px;
+}
+
+.related-report-info span {
+    font-size: 0.65rem;
+    color: #64748b;
+}
+
+.related-report-item i:last-child {
+    color: #0d6efd;
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.related-report-item:hover i:last-child {
+    opacity: 1;
+}
+
+/* Newsletter Widget */
+.newsletter-widget {
+    text-align: center;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+}
+
+.newsletter-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.newsletter-icon i {
+    font-size: 1.8rem;
+    color: #ffc107;
+}
+
+.newsletter-widget h4 {
+    color: white;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+.newsletter-widget p {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    margin-bottom: 20px;
+}
+
+.sidebar-newsletter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-newsletter-form input {
+    padding: 12px 15px;
+    border-radius: 50px;
+    border: none;
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.sidebar-newsletter-form button {
+    background: #ffc107;
+    color: #1e2a3a;
+    border: none;
+    padding: 12px;
+    border-radius: 50px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.sidebar-newsletter-form button:hover {
+    background: #ffca2c;
+    transform: translateY(-2px);
+}
+
 /* Copy Notification */
-.copy-notification {
+.copy-notification-advanced {
     position: fixed;
     bottom: 30px;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: #28a745;
+    background: #198754;
     color: white;
     padding: 12px 24px;
     border-radius: 50px;
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 500;
     z-index: 1000;
     transition: transform 0.3s ease;
     opacity: 0;
 }
 
-.copy-notification.show {
+.copy-notification-advanced.show {
     transform: translateX(-50%) translateY(0);
     opacity: 1;
 }
 
-.copy-notification i {
-    font-size: 1.2rem;
-}
-
-/* ===== RESPONSIVE DESIGN ===== */
+/* Responsive */
 @media (max-width: 992px) {
-    .report-main-content {
-        padding: 25px;
+    .hero-title {
+        font-size: 2.2rem;
     }
     
-    .report-title {
-        font-size: 1.8rem;
-    }
-}
-
-@media (max-width: 768px) {
-    .report-details-page .container {
-        padding: 30px 20px;
+    #stickyCard {
+        position: relative !important;
+        top: 0 !important;
+        width: 100% !important;
     }
     
-    .report-breadcrumb {
-        padding: 10px 15px;
-        font-size: 0.85rem;
-    }
-    
-    .report-main-content {
-        padding: 20px;
-    }
-    
-    .report-title {
-        font-size: 1.5rem;
-    }
-    
-    .report-meta {
-        gap: 12px;
-    }
-    
-    .meta-item {
-        font-size: 0.8rem;
-    }
-    
-    .report-description {
-        font-size: 0.95rem;
-    }
-    
-    .report-actions {
-        flex-direction: column;
-    }
-    
-    .btn-download, .btn-share {
-        justify-content: center;
-    }
-    
-    .report-sidebar {
+    .report-sidebar-advanced {
         position: static;
         margin-top: 30px;
     }
     
-    .report-image-box img {
-        max-height: 220px;
+    .report-content-advanced {
+        padding: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    .report-details-hero {
+        padding: 50px 0 70px;
+    }
+    
+    .hero-title {
+        font-size: 1.8rem;
+    }
+    
+    .hero-meta {
+        gap: 15px;
+        font-size: 0.75rem;
+    }
+    
+    .report-content-advanced {
+        padding: 20px;
+    }
+    
+    .report-description-text {
+        font-size: 0.95rem;
+    }
+    
+    .report-actions-advanced {
+        flex-direction: column;
+    }
+    
+    .btn-download-advanced, .btn-share-advanced {
+        justify-content: center;
     }
 }
 
 @media (max-width: 576px) {
-    .report-title {
-        font-size: 1.3rem;
+    .hero-badge {
+        font-size: 0.7rem;
     }
     
-    .report-stats-card {
+    .hero-title {
+        font-size: 1.5rem;
+    }
+    
+    .back-btn-advanced {
+        padding: 6px 16px;
+        font-size: 0.75rem;
+    }
+    
+    .widget-title {
+        font-size: 1rem;
+    }
+    
+    .share-btn-advanced {
+        padding: 8px 15px;
+        font-size: 0.75rem;
+    }
+    
+    .stats-row {
         flex-direction: column;
         gap: 15px;
     }
     
-    .stat-divider {
+    .stats-divider {
         width: 80%;
         height: 1px;
     }
-    
-    .report-info-card {
-        padding: 20px;
-    }
-    
-    .info-item {
-        padding: 10px 0;
-    }
 }
-
-/* ===== ANIMATIONS ===== */
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.report-main-content,
-.report-image-box,
-.report-info-card,
-.report-stats-card,
-.related-reports {
-    animation: fadeInUp 0.6s ease forwards;
-    opacity: 0;
-}
-
-.report-main-content { animation-delay: 0.05s; }
-.report-image-box { animation-delay: 0.1s; }
-.report-info-card { animation-delay: 0.15s; }
-.report-stats-card { animation-delay: 0.2s; }
-.related-reports { animation-delay: 0.25s; }
 </style>
 
 <!-- Bootstrap Icons CDN -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<!-- Sticky Sidebar JavaScript -->
+<script>
+(function() {
+    'use strict';
+    
+    function initSticky() {
+        // Only run on desktop (992px and above)
+        if (window.innerWidth < 992) return;
+        
+        const stickyElement = document.getElementById('stickyCard');
+        const rightColumn = document.getElementById('rightColumn');
+        const leftColumn = document.getElementById('leftColumn');
+        
+        if (!stickyElement || !rightColumn || !leftColumn) return;
+        
+        // Try to get fixed navbar height - adjust selector as needed
+        let headerHeight = 90;
+        const header = document.getElementById('ftco-navbar');
+        if (header) {
+            headerHeight = header.offsetHeight;
+        } else if (document.querySelector('.navbar')) {
+            headerHeight = document.querySelector('.navbar').offsetHeight;
+        } else if (document.querySelector('header')) {
+            headerHeight = document.querySelector('header').offsetHeight;
+        }
+        
+        const stickyTopOffset = 20; // Extra offset from header
+        
+        // Reset styles
+        stickyElement.style.position = '';
+        stickyElement.style.top = '';
+        stickyElement.style.width = '';
+        stickyElement.style.left = '';
+        
+        // Set initial width
+        stickyElement.style.width = rightColumn.offsetWidth + 'px';
+        
+        // Make right column relative for absolute positioning when needed
+        rightColumn.style.position = 'relative';
+        rightColumn.style.height = 'auto';
+        
+        function handleScroll() {
+            const currentScroll = window.scrollY;
+            
+            // Get positions relative to document
+            const parentTop = rightColumn.parentElement.getBoundingClientRect().top + currentScroll;
+            const leftBottom = leftColumn.getBoundingClientRect().bottom + currentScroll;
+            const stickyElementHeight = stickyElement.offsetHeight;
+            
+            // Calculate start position (when card should become sticky)
+            const startSticky = parentTop - headerHeight - stickyTopOffset;
+            
+            // Calculate end position (when to stop sticking to avoid footer)
+            const endSticky = leftBottom - stickyElementHeight;
+            
+            if (currentScroll >= startSticky && currentScroll <= endSticky) {
+                // STICKY ZONE - card becomes fixed
+                const rightPos = rightColumn.getBoundingClientRect().left;
+                stickyElement.style.position = 'fixed';
+                stickyElement.style.top = headerHeight + stickyTopOffset + 'px';
+                stickyElement.style.left = rightPos + 'px';
+                stickyElement.style.width = rightColumn.offsetWidth + 'px';
+                stickyElement.style.zIndex = '999';
+                stickyElement.style.bottom = 'auto';
+            } 
+            else if (currentScroll < startSticky) {
+                // ABOVE STICKY ZONE - normal relative position
+                stickyElement.style.position = 'relative';
+                stickyElement.style.top = '0';
+                stickyElement.style.left = '0';
+                stickyElement.style.width = 'auto';
+                stickyElement.style.bottom = 'auto';
+            } 
+            else if (currentScroll > endSticky) {
+                // BELOW STICKY ZONE - absolute at bottom of container
+                const bottomOffset = leftColumn.offsetHeight - stickyElementHeight;
+                stickyElement.style.position = 'absolute';
+                stickyElement.style.top = bottomOffset + 'px';
+                stickyElement.style.left = '0';
+                stickyElement.style.width = '100%';
+                stickyElement.style.bottom = 'auto';
+            }
+        }
+        
+        function handleResize() {
+            // Reset for mobile
+            if (window.innerWidth < 992) {
+                stickyElement.style.position = '';
+                stickyElement.style.top = '';
+                stickyElement.style.width = '';
+                stickyElement.style.left = '';
+                return;
+            }
+            // Update width on resize
+            setTimeout(function() {
+                stickyElement.style.width = rightColumn.offsetWidth + 'px';
+                handleScroll();
+            }, 100);
+        }
+        
+        // Add event listeners
+        window.addEventListener('scroll', handleScroll);
+        window.addEventListener('resize', handleResize);
+        
+        // Initial call
+        setTimeout(handleScroll, 50);
+        
+        // Observe left column content changes to re-calculate positioning
+        const observer = new MutationObserver(function() {
+            handleResize();
+        });
+        observer.observe(leftColumn, { childList: true, subtree: true, attributes: true });
+    }
+    
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSticky);
+    } else {
+        initSticky();
+    }
+    
+    // Re-run on window load and orientation change
+    window.addEventListener('load', function() {
+        setTimeout(initSticky, 100);
+    });
+    window.addEventListener('orientationchange', function() {
+        setTimeout(initSticky, 200);
+    });
+})();
+</script>
 
 <script>
 function copyReportLink() {
@@ -723,6 +1070,16 @@ function copyReportLink() {
         }, 2000);
     });
 }
+
+// Newsletter form submit
+document.getElementById('sidebarNewsletterForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var email = this.querySelector('input').value;
+    if(email) {
+        alert('Thank you for subscribing! You will receive updates when new reports are published.');
+        this.querySelector('input').value = '';
+    }
+});
 </script>
 
 @endsection

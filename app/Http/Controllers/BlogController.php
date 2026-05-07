@@ -91,8 +91,21 @@ class BlogController extends Controller
         ]);
     }
 
-      public function show(Blog $blog)
-    {
-        return view('admin.blogs.show', compact('blog'));
+  public function show(Blog $blog)
+{
+    if (request()->ajax()) {
+        return response()->json([
+            'success' => true,
+            'id' => $blog->id,
+            'title' => $blog->title,
+            'content' => $blog->content,
+            'image' => $blog->image,
+            'published_at' => $blog->published_at->format('F d, Y'),
+            'author' => $blog->user->name ?? 'Admin',
+            'views' => $blog->views ?? 0
+        ]);
     }
+    
+    return view('admin.blogs.show', compact('blog'));
+}
 }

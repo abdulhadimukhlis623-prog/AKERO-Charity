@@ -16,19 +16,12 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
-            $table->foreignId('province_id')
-                ->nullable()
-                ->constrained()
-                ->nullOnDelete();
-
             $table->string('donation_type')->nullable(); 
             // Cash, Food, Equipment, Service, Other
 
             $table->string('name');
             $table->string('email')->nullable()->unique();
             $table->string('phone')->nullable();
-            $table->string('organization')->nullable();
-            $table->text('address')->nullable();
             $table->string('photo')->nullable();
 
             $table->boolean('status')->default(1);

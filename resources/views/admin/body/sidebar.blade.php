@@ -200,6 +200,23 @@
     </ul>
 </li>
 
+
+<!-- In your admin sidebar navigation -->
+<!-- Jobs Management Section -->
+<li class="nav-item">
+    <a href="{{ route('admin.jobs.index') }}" class="nav-link">
+        <i class="bx bx-briefcase"></i>
+        <span>Manage Jobs</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="{{ route('admin.applications.index') }}" class="nav-link">
+        <i class="bx bx-file"></i>
+        <span>Job Applications</span>
+    </a>
+</li>
+
     </ul>
     <!-- End Navigation -->
 </div>

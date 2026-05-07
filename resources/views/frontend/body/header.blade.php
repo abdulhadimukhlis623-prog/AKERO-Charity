@@ -125,8 +125,18 @@ Get Involved
 
 
 <li>
-<a class="dropdown-item" href="#">
+<a class="dropdown-item" href="{{ route('jobs.index') }}">
 Work With Us
+</a>
+</li>
+<li>
+<a class="dropdown-item" href="{{ route('frontend.procurement.index') }}">
+Procurment
+</a>
+</li>
+<li>
+<a class="dropdown-item" href="{{route('contact.page')}}">
+Volunteer
 </a>
 </li>
 
@@ -162,7 +172,6 @@ Reports
 
 
 
-<li class="nav-item"><a href="{{ route('frontend.procurement.index') }}" class="nav-link">Procurement</a></li>
 <li class="nav-item"><a href="{{ route('contact.page') }}" class="nav-link">Contact Us</a></li>
 
 

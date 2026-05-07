@@ -105,8 +105,24 @@ class PolicyController extends Controller
             'message' => 'Policy deleted successfully'
         ]);
     }
-    public function show(Policy $policy)
-    {
-        return view('admin.policies.show', compact('policy'));
+   public function show($id)
+{
+    $policy = Policy::findOrFail($id);
+    
+    // Check if request is AJAX
+    if (request()->ajax()) {
+        return response()->json([
+            'success' => true,
+            'id' => $policy->id,
+            'title' => $policy->title,
+            'type' => $policy->type,
+            'status' => $policy->status,
+            'description' => $policy->description,
+            'document' => $policy->document
+        ]);
     }
+    
+    // For normal request (if you still want the view)
+    return view('admin.policies.show', compact('policy'));
+}
 }

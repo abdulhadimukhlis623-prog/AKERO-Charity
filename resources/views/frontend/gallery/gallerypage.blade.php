@@ -2,485 +2,492 @@
 
 @section('home')
 
-<section class="gallery-section py-5">
-    <div class="container">
-
-        {{-- Header --}}
-        <div class="row mb-5">
-            <div class="col text-center">
-                <span class="ellipse-title">Memories & Moments</span>
-                <h2 class="gallery-title display-4 fw-bold mt-3">Our Gallery</h2>
-                <div class="title-divider mx-auto"></div>
-                <p class="gallery-subtitle lead text-muted col-md-7 mx-auto mt-3">
-                    Explore all our projects and events through captivating moments captured in time
-                </p>
-            </div>
-        </div>
-
-        {{-- Gallery Grid --}}
-        <div class="row g-4">
-            @forelse($galleries as $gallery)
-                @foreach($gallery->images as $index => $image)
-                <div class="col-xl-3 col-lg-4 col-md-6 col-12">
-                    <div class="gallery-card" data-bs-toggle="modal" data-bs-target="#imageModal{{ $gallery->id }}_{{ $index }}">
-                        {{-- Image --}}
-                        <div class="gallery-image">
-                            <img src="{{ asset($image) }}" alt="Gallery Image">
-                            <div class="image-shimmer"></div>
+<!-- Professional & Advanced Gallery Page -->
+<div class="gallery-page-advanced">
+    <!-- Hero Section -->
+    <div class="gallery-hero">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <div class="hero-badge">
+                        <i class="bi bi-images"></i> Memories & Moments
+                    </div>
+                    <h1 class="hero-title">Our Gallery</h1>
+                    <p class="hero-description">
+                        Explore all our projects and events through captivating moments captured in time.
+                        Witness the impact of our work across Afghanistan.
+                    </p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ $galleries->sum(function($g) { return count($g->images ?? []); }) }}</span>
+                            <span class="stat-label">Photos Captured</span>
                         </div>
-
-                        {{-- Overlay --}}
-                        <div class="gallery-overlay">
-                            <div class="overlay-content">
-                                <i class="bi bi-search-plus"></i>
-                                <h6>{{ $gallery->project->title ?? 'No Project' }}</h6>
-                                <small>{{ $gallery->category->name ?? 'No Category' }}</small>
-                            </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ $galleries->count() }}</span>
+                            <span class="stat-label">Albums</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ $galleries->pluck('project')->filter()->count() }}</span>
+                            <span class="stat-label">Projects Featured</span>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div class="hero-wave">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120">
+                <path fill="#f8f9fa" fill-opacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+            </svg>
+        </div>
+    </div>
 
-                {{-- Modal for Lightbox --}}
-                <div class="modal fade" id="imageModal{{ $gallery->id }}_{{ $index }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-xl">
-                        <div class="modal-content image-modal-content">
-                            <div class="modal-header border-0 pb-0">
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body text-center">
-                                <img src="{{ asset($image) }}" alt="Gallery Image" class="modal-image">
-                                <div class="modal-info mt-3">
-                                    <h5>{{ $gallery->project->title ?? 'No Project' }}</h5>
-                                    <p class="text-muted">{{ $gallery->category->name ?? 'No Category' }}</p>
+    <div class="container py-5">
+        <!-- Section Header -->
+        <div class="section-header-advanced text-center">
+            <span class="section-badge-advanced">
+                <i class="bi bi-grid-3x3-gap-fill"></i> Photo Gallery
+            </span>
+            <h2 class="section-title-advanced">Captured Moments</h2>
+            <p class="section-description-advanced">
+                Browse through our collection of photos showcasing our work, events, and impact
+            </p>
+            <div class="title-decoration">
+                <span></span>
+                <i class="bi bi-camera-fill"></i>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Gallery Grid - FIXED ROW SPACING -->
+        <div class="gallery-grid">
+            <div class="row gallery-row">
+                @forelse($galleries as $galleryIndex => $gallery)
+                    @foreach($gallery->images as $imageIndex => $image)
+                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 gallery-item-col">
+                        <div class="gallery-card-advanced" data-gallery="{{ $galleryIndex }}" data-image="{{ $imageIndex }}" data-bs-toggle="modal" data-bs-target="#imageModal">
+                            <div class="card-image-wrapper">
+                                <img src="{{ asset($image) }}" alt="Gallery Image" class="gallery-image-advanced">
+                                <div class="image-overlay-advanced">
+                                    <div class="overlay-content-advanced">
+                                        <i class="bi bi-eye-fill"></i>
+                                        <span>View Image</span>
+                                    </div>
+                                </div>
+                                <div class="image-caption">
+                                    <span class="caption-project">{{ $gallery->project->title ?? 'No Project' }}</span>
+                                    <span class="caption-category">{{ $gallery->category->name ?? 'General' }}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    @endforeach
+                @empty
+                <div class="col-12">
+                    <div class="empty-state-advanced">
+                        <i class="bi bi-images"></i>
+                        <h5>No images found</h5>
+                        <p>Check back later for new gallery updates</p>
+                    </div>
                 </div>
-                @endforeach
-            @empty
-            <div class="col-12">
-                <div class="empty-gallery text-center py-5">
-                    <i class="bi bi-images"></i>
-                    <h4>No images found</h4>
-                    <p>Check back later for new gallery updates</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content image-modal-content-advanced">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img src="" alt="Gallery Image" class="modal-image-advanced" id="modalImage">
+                <div class="modal-info-advanced mt-3">
+                    <h5 id="modalProject">Project Name</h5>
+                    <p id="modalCategory" class="text-muted">Category</p>
                 </div>
             </div>
-            @endforelse
+            <div class="modal-footer border-0 justify-content-center">
+                <button type="button" class="modal-nav-btn prev-btn" id="prevImage">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </button>
+                <button type="button" class="modal-nav-btn next-btn" id="nextImage">
+                    Next <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
         </div>
-
     </div>
-</section>
+</div>
+
 <style>
-/* ===== GALLERY SECTION ===== */
-.gallery-section {
-    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-    min-height: 100vh;
-    padding: 80px 0;
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+.gallery-page-advanced {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
     overflow-x: hidden;
 }
 
-/* ===== ELLIPSE TITLE ===== */
-.ellipse-title {
-    display: inline-block;
-    background: rgba(13, 110, 253, 0.1);
-    color: #0d6efd;
-    padding: 8px 24px;
+/* Hero Section */
+.gallery-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+    position: relative;
+    padding: 80px 0 100px;
+    color: white;
+    overflow: hidden;
+}
+
+.gallery-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    opacity: 0.1;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    padding: 8px 20px;
     border-radius: 50px;
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 25px;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 20px;
+}
+
+.hero-description {
+    font-size: 1.2rem;
+    color: #cbd5e1;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffc107;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-transform: uppercase;
     letter-spacing: 1px;
 }
 
-/* ===== TITLE DIVIDER ===== */
-.title-divider {
-    width: 80px;
-    height: 3px;
+.hero-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    line-height: 0;
+}
+
+/* Container */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* Section Header */
+.section-header-advanced {
+    margin-bottom: 50px;
+}
+
+.section-badge-advanced {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.section-title-advanced {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 15px;
+}
+
+.section-description-advanced {
+    color: #64748b;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.title-decoration {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.title-decoration span {
+    width: 40px;
+    height: 2px;
     background: linear-gradient(90deg, #0d6efd, #86b7fe);
-    margin: 20px auto 0;
-    border-radius: 3px;
+    border-radius: 2px;
 }
 
-/* ===== GALLERY TITLE ===== */
-.gallery-title {
-    background: linear-gradient(135deg, #1e2a3a, #0d6efd);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    font-weight: 800;
-    font-size: 2.5rem;
+.title-decoration i {
+    color: #0d6efd;
+    font-size: 1.2rem;
 }
 
-.gallery-subtitle {
-    color: #6c757d;
-    font-size: 1.1rem;
+/* Gallery Grid - FIXED ROW SPACING */
+.gallery-grid {
+    width: 100%;
 }
 
-/* ===== GALLERY CARD ===== */
-.gallery-card {
+/* CRITICAL FIX: Proper row spacing between gallery cards */
+.gallery-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -12px;
+}
+
+.gallery-item-col {
+    padding: 0 12px;
+    margin-bottom: 24px;
+}
+
+/* Gallery Card */
+.gallery-card-advanced {
     position: relative;
     border-radius: 20px;
     overflow: hidden;
     cursor: pointer;
     background: white;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
     transition: all 0.3s ease;
     height: 100%;
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
 }
 
-.gallery-card:hover {
+.gallery-card-advanced:hover {
     transform: translateY(-8px);
-    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 25px 40px rgba(13, 110, 253, 0.12);
 }
 
-/* Gallery Image - FULL COVER RESPONSIVE */
-.gallery-image {
+/* Staggered animations */
+.gallery-card-advanced:nth-child(1) { animation-delay: 0.05s; }
+.gallery-card-advanced:nth-child(2) { animation-delay: 0.1s; }
+.gallery-card-advanced:nth-child(3) { animation-delay: 0.15s; }
+.gallery-card-advanced:nth-child(4) { animation-delay: 0.2s; }
+.gallery-card-advanced:nth-child(5) { animation-delay: 0.25s; }
+.gallery-card-advanced:nth-child(6) { animation-delay: 0.3s; }
+.gallery-card-advanced:nth-child(7) { animation-delay: 0.35s; }
+.gallery-card-advanced:nth-child(8) { animation-delay: 0.4s; }
+.gallery-card-advanced:nth-child(9) { animation-delay: 0.45s; }
+.gallery-card-advanced:nth-child(10) { animation-delay: 0.5s; }
+.gallery-card-advanced:nth-child(11) { animation-delay: 0.55s; }
+.gallery-card-advanced:nth-child(12) { animation-delay: 0.6s; }
+
+.card-image-wrapper {
     position: relative;
-    width: 100%;
     overflow: hidden;
-    background: #1e2a3a;
+    height: 260px;
 }
 
-/* Responsive Image Heights - Perfect for all devices */
-.gallery-image {
-    height: 280px;
-}
-
-/* Desktop Large (1200px - 1400px) */
-@media (min-width: 1200px) and (max-width: 1399px) {
-    .gallery-image {
-        height: 260px;
-    }
-}
-
-/* Desktop (992px - 1199px) */
-@media (min-width: 992px) and (max-width: 1199px) {
-    .gallery-image {
-        height: 240px;
-    }
-}
-
-/* Tablet Landscape (768px - 991px) */
-@media (min-width: 768px) and (max-width: 991px) {
-    .gallery-image {
-        height: 220px;
-    }
-}
-
-/* Tablet Portrait (576px - 767px) */
-@media (min-width: 576px) and (max-width: 767px) {
-    .gallery-image {
-        height: 200px;
-    }
-}
-
-/* Mobile Large (425px - 575px) */
-@media (min-width: 425px) and (max-width: 575px) {
-    .gallery-image {
-        height: 280px;
-    }
-}
-
-/* Mobile Medium (375px - 424px) */
-@media (min-width: 375px) and (max-width: 424px) {
-    .gallery-image {
-        height: 260px;
-    }
-}
-
-/* Mobile Small (320px - 374px) */
-@media (min-width: 320px) and (max-width: 374px) {
-    .gallery-image {
-        height: 220px;
-    }
-}
-
-/* Extra Small (below 320px) */
-@media (max-width: 319px) {
-    .gallery-image {
-        height: 180px;
-    }
-}
-
-/* Image styling - FULL COVER */
-.gallery-image img {
+.gallery-image-advanced {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
     transition: transform 0.5s ease;
 }
 
-.gallery-card:hover .gallery-image img {
+.gallery-card-advanced:hover .gallery-image-advanced {
     transform: scale(1.08);
 }
 
-/* Image Shimmer Effect */
-.image-shimmer {
+/* Hover Overlay */
+.image-overlay-advanced {
     position: absolute;
     top: 0;
-    left: -100%;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s ease;
-    pointer-events: none;
-    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(13, 110, 253, 0.85), rgba(10, 88, 202, 0.9));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
 
-.gallery-card:hover .image-shimmer {
-    left: 100%;
+.gallery-card-advanced:hover .image-overlay-advanced {
+    opacity: 1;
 }
 
-/* Gallery Overlay */
-.gallery-overlay {
+.overlay-content-advanced {
+    text-align: center;
+    color: white;
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+}
+
+.gallery-card-advanced:hover .overlay-content-advanced {
+    transform: translateY(0);
+}
+
+.overlay-content-advanced i {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.overlay-content-advanced span {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Image Caption */
+.image-caption {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.6), transparent);
-    padding: 20px 15px 15px;
+    padding: 15px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+    color: white;
     transform: translateY(100%);
     transition: transform 0.3s ease;
-    z-index: 3;
 }
 
-.gallery-card:hover .gallery-overlay {
+.gallery-card-advanced:hover .image-caption {
     transform: translateY(0);
 }
 
-.overlay-content {
-    color: white;
-    text-align: center;
-}
-
-.overlay-content i {
-    font-size: 1.5rem;
-    margin-bottom: 8px;
+.caption-project {
     display: block;
-    color: #ffc107;
-}
-
-.overlay-content h6 {
-    margin-bottom: 5px;
+    font-size: 0.85rem;
     font-weight: 700;
-    font-size: 0.95rem;
-    color: white;
+    margin-bottom: 4px;
 }
 
-.overlay-content small {
-    font-size: 0.75rem;
-    opacity: 0.85;
-    color: #e9ecef;
+.caption-category {
+    display: block;
+    font-size: 0.7rem;
+    opacity: 0.8;
 }
 
-/* ===== MODAL / LIGHTBOX ===== */
-.image-modal-content {
-    background: rgba(0, 0, 0, 0.95);
-    border: none;
+/* Empty State */
+.empty-state-advanced {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
     border-radius: 24px;
 }
 
-.modal-header {
-    border-bottom: none;
-    padding: 15px 20px 0;
+.empty-state-advanced i {
+    font-size: 4rem;
+    color: #cbd5e1;
+    margin-bottom: 15px;
 }
 
-.modal-header .btn-close {
-    background-color: white;
+.empty-state-advanced h5 {
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.empty-state-advanced p {
+    color: #94a3b8;
+}
+
+/* Modal */
+.image-modal-content-advanced {
+    background: rgba(0, 0, 0, 0.95);
+    border: none;
+    border-radius: 28px;
+}
+
+.modal-header .btn-close-white {
+    filter: invert(1);
     opacity: 0.8;
-    transition: opacity 0.3s;
 }
 
-.modal-header .btn-close:hover {
+.modal-header .btn-close-white:hover {
     opacity: 1;
 }
 
-.modal-body {
-    padding: 20px 30px 30px;
-}
-
-.modal-image {
+.modal-image-advanced {
     max-width: 100%;
-    max-height: 80vh;
+    max-height: 70vh;
     object-fit: contain;
     border-radius: 16px;
 }
 
-.modal-info h5 {
+.modal-info-advanced h5 {
     color: white;
     font-weight: 700;
     margin-bottom: 5px;
 }
 
-.modal-info p {
-    color: rgba(255, 255, 255, 0.7);
+.modal-info-advanced p {
+    color: #94a3b8;
     margin-bottom: 0;
 }
 
-/* ===== EMPTY STATE ===== */
-.empty-gallery {
-    background: white;
-    border-radius: 24px;
-    padding: 60px 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-    text-align: center;
+.modal-nav-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-weight: 500;
+    transition: all 0.3s ease;
 }
 
-.empty-gallery i {
-    font-size: 4rem;
-    color: #dee2e6;
-    margin-bottom: 20px;
+.modal-nav-btn:hover {
+    background: #0d6efd;
+    transform: translateY(-2px);
 }
 
-.empty-gallery h4 {
-    color: #6c757d;
-    margin-bottom: 10px;
-    font-weight: 600;
-}
-
-.empty-gallery p {
-    color: #adb5bd;
-    margin-bottom: 0;
-}
-
-/* ===== RESPONSIVE GRID ===== */
-/* 4 columns on large screens */
-@media (min-width: 1400px) {
-    .gallery-section .row > [class*="col-"] {
-        flex: 0 0 auto;
-        width: 25%;
-    }
-}
-
-/* 3 columns on desktop */
-@media (min-width: 992px) and (max-width: 1399px) {
-    .gallery-section .row > [class*="col-"] {
-        flex: 0 0 auto;
-        width: 33.333%;
-    }
-}
-
-/* 2 columns on tablet */
-@media (min-width: 576px) and (max-width: 991px) {
-    .gallery-section .row > [class*="col-"] {
-        flex: 0 0 auto;
-        width: 50%;
-    }
-}
-
-/* 1 column on mobile */
-@media (max-width: 575px) {
-    .gallery-section .row > [class*="col-"] {
-        flex: 0 0 auto;
-        width: 100%;
-    }
-}
-
-/* ===== RESPONSIVE TYPOGRAPHY ===== */
-@media (max-width: 1200px) {
-    .gallery-title {
-        font-size: 2.2rem;
-    }
-}
-
-@media (max-width: 992px) {
-    .gallery-section {
-        padding: 60px 0;
-    }
-    
-    .gallery-title {
-        font-size: 2rem;
-    }
-    
-    .gallery-subtitle {
-        font-size: 1rem;
-    }
-}
-
-@media (max-width: 768px) {
-    .gallery-section {
-        padding: 50px 0;
-    }
-    
-    .gallery-title {
-        font-size: 1.8rem;
-    }
-    
-    .ellipse-title {
-        font-size: 0.85rem;
-        padding: 6px 20px;
-    }
-    
-    .title-divider {
-        width: 60px;
-    }
-}
-
-@media (max-width: 576px) {
-    .gallery-section {
-        padding: 40px 0;
-    }
-    
-    .gallery-title {
-        font-size: 1.5rem;
-    }
-    
-    .ellipse-title {
-        font-size: 0.75rem;
-        padding: 5px 16px;
-    }
-    
-    .title-divider {
-        width: 50px;
-        margin: 15px auto 0;
-    }
-    
-    .gallery-overlay {
-        padding: 15px 12px 12px;
-    }
-    
-    .overlay-content i {
-        font-size: 1.2rem;
-    }
-    
-    .overlay-content h6 {
-        font-size: 0.85rem;
-    }
-    
-    .overlay-content small {
-        font-size: 0.7rem;
-    }
-    
-    .modal-body {
-        padding: 15px 20px 20px;
-    }
-    
-    .modal-image {
-        max-height: 60vh;
-    }
-}
-
-@media (max-width: 375px) {
-    .gallery-title {
-        font-size: 1.3rem;
-    }
-    
-    .ellipse-title {
-        font-size: 0.7rem;
-        padding: 4px 12px;
-    }
-    
-    .overlay-content h6 {
-        font-size: 0.75rem;
-    }
-    
-    .overlay-content small {
-        font-size: 0.65rem;
-    }
-}
-
-/* ===== ANIMATIONS ===== */
+/* Animations */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -492,61 +499,280 @@
     }
 }
 
-.gallery-card {
-    animation: fadeInUp 0.6s ease forwards;
-    opacity: 0;
+/* Responsive Grid Columns */
+@media (min-width: 1400px) {
+    .gallery-item-col.col-xl-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
 }
 
-/* Staggered animations */
-.gallery-card:nth-child(1) { animation-delay: 0.05s; }
-.gallery-card:nth-child(2) { animation-delay: 0.1s; }
-.gallery-card:nth-child(3) { animation-delay: 0.15s; }
-.gallery-card:nth-child(4) { animation-delay: 0.2s; }
-.gallery-card:nth-child(5) { animation-delay: 0.25s; }
-.gallery-card:nth-child(6) { animation-delay: 0.3s; }
-.gallery-card:nth-child(7) { animation-delay: 0.35s; }
-.gallery-card:nth-child(8) { animation-delay: 0.4s; }
-.gallery-card:nth-child(9) { animation-delay: 0.45s; }
-.gallery-card:nth-child(10) { animation-delay: 0.5s; }
-.gallery-card:nth-child(11) { animation-delay: 0.55s; }
-.gallery-card:nth-child(12) { animation-delay: 0.6s; }
-
-/* ===== SMOOTH SCROLLING ===== */
-html {
-    scroll-behavior: smooth;
+@media (min-width: 992px) and (max-width: 1399px) {
+    .gallery-item-col.col-lg-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
 }
 
-/* ===== UTILITY CLASSES ===== */
-.text-center {
-    text-align: center;
+@media (min-width: 768px) and (max-width: 991px) {
+    .gallery-item-col.col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
 }
 
-.mx-auto {
-    margin-left: auto;
-    margin-right: auto;
+@media (max-width: 767px) {
+    .gallery-item-col.col-sm-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
 }
 
-.mb-5 {
-    margin-bottom: 3rem;
+/* Responsive Typography */
+@media (max-width: 1200px) {
+    .hero-title {
+        font-size: 2.8rem;
+    }
+    
+    .section-title-advanced {
+        font-size: 2rem;
+    }
+    
+    .card-image-wrapper {
+        height: 240px;
+    }
 }
 
-.mt-3 {
-    margin-top: 1rem;
+@media (max-width: 992px) {
+    .gallery-hero {
+        padding: 60px 0 80px;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-description {
+        font-size: 1rem;
+    }
+    
+    .hero-stats {
+        gap: 35px;
+    }
+    
+    .stat-number {
+        font-size: 1.8rem;
+    }
+    
+    .section-title-advanced {
+        font-size: 1.8rem;
+    }
+    
+    .card-image-wrapper {
+        height: 220px;
+    }
+    
+    .gallery-item-col {
+        margin-bottom: 20px;
+    }
 }
 
-.mt-4 {
-    margin-top: 1.5rem;
+@media (max-width: 768px) {
+    .gallery-hero {
+        padding: 50px 0 70px;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .hero-description {
+        font-size: 0.9rem;
+        padding: 0 20px;
+    }
+    
+    .hero-stats {
+        gap: 25px;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.7rem;
+    }
+    
+    .section-title-advanced {
+        font-size: 1.5rem;
+    }
+    
+    .section-badge-advanced {
+        font-size: 0.7rem;
+    }
+    
+    .card-image-wrapper {
+        height: 250px;
+    }
+    
+    .title-decoration span {
+        width: 30px;
+    }
+    
+    .gallery-item-col {
+        margin-bottom: 18px;
+    }
 }
 
-.py-5 {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
+@media (max-width: 576px) {
+    .hero-badge {
+        font-size: 0.7rem;
+        padding: 6px 16px;
+    }
+    
+    .hero-title {
+        font-size: 1.6rem;
+    }
+    
+    .section-title-advanced {
+        font-size: 1.3rem;
+    }
+    
+    .card-image-wrapper {
+        height: 220px;
+    }
+    
+    .overlay-content-advanced i {
+        font-size: 1.5rem;
+    }
+    
+    .overlay-content-advanced span {
+        font-size: 0.75rem;
+    }
+    
+    .caption-project {
+        font-size: 0.75rem;
+    }
+    
+    .caption-category {
+        font-size: 0.65rem;
+    }
+    
+    .modal-nav-btn {
+        padding: 6px 16px;
+        font-size: 0.8rem;
+    }
+    
+    .gallery-item-col {
+        margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 375px) {
+    .hero-title {
+        font-size: 1.4rem;
+    }
+    
+    .card-image-wrapper {
+        height: 200px;
+    }
+    
+    .gallery-item-col {
+        margin-bottom: 14px;
+    }
 }
 </style>
 
 <!-- Bootstrap Icons CDN -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-<!-- Bootstrap JS Bundle with Popper (for Modal) -->
+<!-- Bootstrap JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Gallery Lightbox Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Store all gallery images data
+    let allImages = [];
+    let currentImageIndex = 0;
+    
+    @foreach($galleries as $gallery)
+        @foreach($gallery->images as $imageIndex => $image)
+            allImages.push({
+                url: "{{ asset($image) }}",
+                project: "{{ addslashes($gallery->project->title ?? 'No Project') }}",
+                category: "{{ addslashes($gallery->category->name ?? 'General') }}"
+            });
+        @endforeach
+    @endforeach
+    
+    // Get modal elements
+    const modal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalProject = document.getElementById('modalProject');
+    const modalCategory = document.getElementById('modalCategory');
+    const prevBtn = document.getElementById('prevImage');
+    const nextBtn = document.getElementById('nextImage');
+    
+    // Function to open modal with specific image
+    function openModal(index) {
+        if (index >= 0 && index < allImages.length) {
+            currentImageIndex = index;
+            const image = allImages[currentImageIndex];
+            modalImage.src = image.url;
+            modalProject.textContent = image.project;
+            modalCategory.textContent = image.category;
+        }
+    }
+    
+    // Add click handlers to all gallery cards
+    document.querySelectorAll('.gallery-card-advanced').forEach((card, cardIndex) => {
+        card.addEventListener('click', function() {
+            openModal(cardIndex);
+        });
+    });
+    
+    // Previous button handler
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function() {
+            if (currentImageIndex > 0) {
+                openModal(currentImageIndex - 1);
+            } else {
+                openModal(allImages.length - 1);
+            }
+        });
+    }
+    
+    // Next button handler
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function() {
+            if (currentImageIndex < allImages.length - 1) {
+                openModal(currentImageIndex + 1);
+            } else {
+                openModal(0);
+            }
+        });
+    }
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (modal && modal.classList.contains('show')) {
+            if (e.key === 'ArrowLeft') {
+                if (currentImageIndex > 0) {
+                    openModal(currentImageIndex - 1);
+                } else {
+                    openModal(allImages.length - 1);
+                }
+            } else if (e.key === 'ArrowRight') {
+                if (currentImageIndex < allImages.length - 1) {
+                    openModal(currentImageIndex + 1);
+                } else {
+                    openModal(0);
+                }
+            }
+        }
+    });
+});
+</script>
+
 @endsection

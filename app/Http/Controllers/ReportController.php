@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Report;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+
 class ReportController extends Controller
 {
     public function index()
@@ -15,25 +15,24 @@ class ReportController extends Controller
         return view('admin.reports.index', compact('reports'));
     }
 
-    public function create()
-    {
-        return view('admin.reports.create');
-    }
-
     public function store(Request $request)
     {
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required',
-            'image' => 'nullable|image',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'document' => 'required|mimes:pdf|max:10240',
             'published_at' => 'required|date',
         ]);
 
-        $imagePath = $request->file('image')?->store('reports/images', 'public');
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('reports/images', 'public');
+        }
+
         $docPath = $request->file('document')->store('reports/documents', 'public');
 
-        Report::create([
+        $report = Report::create([
             'title' => $request->title,
             'description' => $request->description,
             'image' => $imagePath,
@@ -41,63 +40,107 @@ class ReportController extends Controller
             'published_at' => $request->published_at,
             'user_id' => Auth::id(),
             'status' => 'published',
+            'views' => 0,
+            'downloads' => 0,
         ]);
 
-        return redirect()->route('admin.reports.index')
-                         ->with('success', 'Report created successfully.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Report created successfully',
+            'report' => $report->load('user')
+        ]);
     }
 
-    public function show(Report $report)
+    public function edit($id)
     {
-        return view('admin.reports.show', compact('report'));
+        $report = Report::findOrFail($id);
+        return response()->json([
+            'success' => true,
+            'report' => $report
+        ]);
     }
 
-    public function edit(Report $report)
+    public function update(Request $request, $id)
     {
-        return view('admin.reports.edit', compact('report'));
-    }
+        $report = Report::findOrFail($id);
 
-    public function update(Request $request, Report $report)
-    {
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required',
-            'image' => 'nullable|image',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'document' => 'nullable|mimes:pdf|max:10240',
             'published_at' => 'required|date',
         ]);
 
+        $report->title = $request->title;
+        $report->description = $request->description;
+        $report->published_at = $request->published_at;
+
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($report->image);
+            if ($report->image && Storage::disk('public')->exists($report->image)) {
+                Storage::disk('public')->delete($report->image);
+            }
             $report->image = $request->file('image')->store('reports/images', 'public');
         }
 
         if ($request->hasFile('document')) {
-            Storage::disk('public')->delete($report->document);
+            if ($report->document && Storage::disk('public')->exists($report->document)) {
+                Storage::disk('public')->delete($report->document);
+            }
             $report->document = $request->file('document')->store('reports/documents', 'public');
         }
 
-        $report->update([
-            'title' => $request->title,
-            'description' => $request->description,
-            'published_at' => $request->published_at,
-        ]);
+        $report->save();
 
-        return redirect()->route('admin.reports.index')
-                         ->with('success', 'Report updated successfully.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Report updated successfully',
+            'report' => $report->load('user')
+        ]);
     }
 
-    public function destroy(Report $report)
+    public function show($id)
     {
-        Storage::disk('public')->delete([$report->image, $report->document]);
+        $report = Report::with('user')->findOrFail($id);
+        return response()->json([
+            'success' => true,
+            'report' => $report
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $report = Report::findOrFail($id);
+        
+        if ($report->image && Storage::disk('public')->exists($report->image)) {
+            Storage::disk('public')->delete($report->image);
+        }
+        if ($report->document && Storage::disk('public')->exists($report->document)) {
+            Storage::disk('public')->delete($report->document);
+        }
+        
         $report->delete();
 
-        return back()->with('success', 'Report deleted.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Report deleted successfully'
+        ]);
     }
 
-    public function download(Report $report)
+    public function download($id)
     {
+        $report = Report::findOrFail($id);
         $report->increment('downloads');
-        return response()->file(storage_path('app/public/' . $report->document));
+        
+        $filePath = storage_path('app/public/' . $report->document);
+        
+        if (file_exists($filePath)) {
+            return response()->download($filePath, $report->title . '.pdf');
+        }
+        
+        return response()->json([
+            'success' => false,
+            'message' => 'File not found'
+        ], 404);
     }
 }

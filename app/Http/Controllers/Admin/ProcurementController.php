@@ -43,23 +43,44 @@ class ProcurementController extends Controller
         ]);
         
         if ($validator->fails()) {
+            // Check if AJAX request
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+            }
             return back()->withErrors($validator)->withInput();
         }
         
-        ProcurementItem::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'category' => $request->category,
-            'quantity_required' => $request->quantity_required,
-            'unit' => $request->unit,
-            'estimated_budget' => $request->estimated_budget,
-            'deadline' => $request->deadline,
-            'status' => $request->status,
-            'created_by' => auth()->id()
-        ]);
-        
-        return redirect()->route('admin.procurement.index')
-            ->with('success', 'Procurement item created successfully!');
+        try {
+            $procurement = ProcurementItem::create([
+                'title' => $request->title,
+                'description' => $request->description,
+                'category' => $request->category,
+                'quantity_required' => $request->quantity_required,
+                'unit' => $request->unit,
+                'estimated_budget' => $request->estimated_budget,
+                'deadline' => $request->deadline,
+                'status' => $request->status,
+                'created_by' => auth()->id()
+            ]);
+            
+            // Check if AJAX request
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true, 
+                    'message' => 'Procurement item created successfully!',
+                    'redirect' => route('admin.procurement.index')
+                ]);
+            }
+            
+            return redirect()->route('admin.procurement.index')
+                ->with('success', 'Procurement item created successfully!');
+                
+        } catch (\Exception $e) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Failed to create procurement item.'], 500);
+            }
+            return back()->with('error', 'Failed to create procurement item.')->withInput();
+        }
     }
     
     // Show edit form
@@ -83,13 +104,32 @@ class ProcurementController extends Controller
         ]);
         
         if ($validator->fails()) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+            }
             return back()->withErrors($validator)->withInput();
         }
         
-        $procurement->update($request->all());
-        
-        return redirect()->route('admin.procurement.index')
-            ->with('success', 'Procurement item updated successfully!');
+        try {
+            $procurement->update($request->all());
+            
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Procurement item updated successfully!',
+                    'redirect' => route('admin.procurement.index')
+                ]);
+            }
+            
+            return redirect()->route('admin.procurement.index')
+                ->with('success', 'Procurement item updated successfully!');
+                
+        } catch (\Exception $e) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Failed to update procurement item.'], 500);
+            }
+            return back()->with('error', 'Failed to update procurement item.')->withInput();
+        }
     }
     
     // View proposals for an item

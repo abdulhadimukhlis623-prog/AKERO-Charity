@@ -1,190 +1,657 @@
 @extends('admin.dashboard')
 
 @section('content')
-<div class="container-fluid px-3 px-md-4">
+<div class="container-fluid py-4">
 
-    <div class="row">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
-                    <div>
-                        <h4 class="mb-0 fw-bold text-primary">
-                            <i class="bi bi-building me-2"></i>Who We Are
-                        </h4>
-                        <p class="text-muted small mb-0 mt-1">Manage your organization's about page content</p>
-                    </div>
-                   
-                </div>
-
-                <div class="card-body">
-                    <form action="{{ route('admin.who-we-are.update') }}" method="POST" enctype="multipart/form-data" id="whoWeAreForm">
-                        @csrf
-                        @method('PUT')
-
-                        <div class="row g-4">
-                            {{-- LEFT COLUMN --}}
-                            <div class="col-lg-8">
-                                {{-- Title Input --}}
-                                <div class="mb-4">
-                                    <label class="form-label fw-semibold">
-                                        <i class="bi bi-type me-1"></i>Title <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text"
-                                           name="title"
-                                           id="title"
-                                           value="{{ old('title', $data->title) }}"
-                                           class="form-control @error('title') is-invalid @enderror"
-                                           placeholder="Enter main title (e.g., Who We Are)">
-                                    
-                                    <div class="form-text text-muted">
-                                        <i class="bi bi-info-circle me-1"></i>
-                                        This title will be displayed at the top of the page.
-                                    </div>
-                                    
-                                    @error('title')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                {{-- Character Counter --}}
-                                <div class="mb-2 d-flex justify-content-end">
-                                    <span id="titleCounter" class="small text-muted">0/255</span>
-                                </div>
-
-                                {{-- Description with TinyMCE or Summernote --}}
-                                <div class="mb-4">
-                                    <label class="form-label fw-semibold">
-                                        <i class="bi bi-file-text me-1"></i>Description <span class="text-danger">*</span>
-                                    </label>
-                                    <textarea name="description"
-                                              id="description"
-                                              rows="12"
-                                              class="form-control @error('description') is-invalid @enderror"
-                                              placeholder="Enter your organization's description...">{{ old('description', $data->description) }}</textarea>
-                                    
-                                    <div class="form-text text-muted">
-                                        <i class="bi bi-info-circle me-1"></i>
-                                        Minimum 50 characters. You can use HTML formatting.
-                                    </div>
-                                    
-                                    @error('description')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                {{-- Description Character Counter --}}
-                                <div class="mb-3 d-flex justify-content-between align-items-center">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" 
-                                               type="checkbox" 
-                                               name="status" 
-                                               value="1" 
-                                               id="statusSwitch"
-                                               {{ $data->status ? 'checked' : '' }}>
-                                        <label class="form-check-label fw-semibold" for="statusSwitch">
-                                            <i class="bi bi-check-circle me-1"></i>Active Status
-                                        </label>
-                                    </div>
-                                    <span id="descCounter" class="small text-muted">0/5000</span>
-                                </div>
-                            </div>
-
-                            {{-- RIGHT COLUMN --}}
-                            <div class="col-lg-4">
-                                {{-- Image Upload Card --}}
-                                <div class="card border">
-                                    <div class="card-header bg-light">
-                                        <strong><i class="bi bi-image me-1"></i> Featured Image</strong>
-                                    </div>
-                                    <div class="card-body text-center">
-                                        {{-- Image Preview --}}
-                                        <div class="image-preview-container mb-3">
-                                            <img id="imagePreview"
-                                                 src="{{ $data->image ? asset('uploads/who_we_are/'.$data->image) : 'https://via.placeholder.com/400x300?text=No+Image+Uploaded' }}"
-                                                 class="img-fluid rounded shadow-sm"
-                                                 style="max-height: 250px; width: 100%; object-fit: cover;">
-                                        </div>
-
-                                        {{-- File Input --}}
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold">Upload Image</label>
-                                            <input type="file"
-                                                   name="image"
-                                                   id="imageInput"
-                                                   class="form-control @error('image') is-invalid @enderror"
-                                                   accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
-                                                   onchange="previewImage(event)">
-                                            
-                                            <div class="form-text text-muted small mt-2">
-                                                <i class="bi bi-info-circle me-1"></i>
-                                                Allowed formats: JPG, JPEG, PNG, WEBP, GIF<br>
-                                                Maximum size: 2MB<br>
-                                                Recommended size: 800x600px
-                                            </div>
-                                        </div>
-
-                                        {{-- Remove Image Button --}}
-                                        @if($data->image)
-                                        <button type="button" class="btn btn-outline-danger btn-sm w-100" id="removeImageBtn">
-                                            <i class="bi bi-trash me-1"></i> Remove Image
-                                        </button>
-                                        @endif
-
-                                        @error('image')
-                                            <div class="invalid-feedback d-block mt-2">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                {{-- Information Card --}}
-                                <div class="card border mt-3">
-                                    <div class="card-header bg-light">
-                                        <strong><i class="bi bi-info-circle me-1"></i> Information</strong>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="mb-2">
-                                            <small class="text-muted">Created:</small>
-                                            <div class="fw-semibold">{{ $data->created_at ? $data->created_at->format('F d, Y H:i') : 'N/A' }}</div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <small class="text-muted">Last Updated:</small>
-                                            <div class="fw-semibold">{{ $data->updated_at ? $data->updated_at->format('F d, Y H:i') : 'N/A' }}</div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <small class="text-muted">Status:</small>
-                                            <div>
-                                                <span class="badge {{ $data->status ? 'bg-success' : 'bg-secondary' }}">
-                                                    {{ $data->status ? 'Active' : 'Inactive' }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Action Buttons --}}
-                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                            <button type="button" class="btn btn-outline-secondary px-4" id="resetBtn">
-                                <i class="bi bi-arrow-repeat me-1"></i> Reset
-                            </button>
-                            <button type="submit" class="btn btn-primary px-4" id="submitBtn">
-                                <i class="bi bi-save me-1"></i> Update Content
-                            </button>
-                        </div>
-
-                    </form>
-                </div>
+    <!-- Page Header -->
+    <div class="backend-header mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="page-title">Who We Are</h1>
+                <p class="page-subtitle">Manage your organization's about page content</p>
             </div>
         </div>
     </div>
 
+    <!-- Form Card -->
+    <div class="form-card">
+        <form action="{{ route('admin.who-we-are.update') }}" method="POST" enctype="multipart/form-data" id="whoWeAreForm">
+            @csrf
+            @method('PUT')
+
+            <div class="form-card-header">
+                <div class="header-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="header-title">
+                    <h3>Organization Information</h3>
+                    <p>Update your organization's "About Us" content</p>
+                </div>
+            </div>
+
+            <div class="form-card-body">
+                <div class="row g-5">
+                    <!-- LEFT COLUMN -->
+                    <div class="col-lg-8">
+                        <!-- Title Input -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-heading"></i> Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   name="title"
+                                   id="title"
+                                   value="{{ old('title', $data->title) }}"
+                                   class="form-control @error('title') is-invalid @enderror"
+                                   placeholder="Enter main title (e.g., Who We Are)">
+                            <small class="form-hint">
+                                <i class="fas fa-info-circle"></i> This title will be displayed at the top of the page.
+                            </small>
+                            @error('title')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- Character Counter for Title -->
+                        <div class="char-counter" id="titleCounterWrapper">
+                            <span id="titleCounter">0</span>/255 characters
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group mt-4">
+                            <label class="form-label">
+                                <i class="fas fa-file-alt"></i> Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea name="description"
+                                      id="description"
+                                      rows="12"
+                                      class="form-control @error('description') is-invalid @enderror"
+                                      placeholder="Enter your organization's description...">{{ old('description', $data->description) }}</textarea>
+                            <small class="form-hint">
+                                <i class="fas fa-info-circle"></i> Minimum 50 characters. You can use HTML formatting.
+                            </small>
+                            @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- Description Character Counter -->
+                        <div class="char-counter" id="descCounterWrapper">
+                            <span id="descCounter">0</span>/5000 characters
+                        </div>
+
+                        <!-- Status Switch -->
+                        <div class="status-switch">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       name="status" 
+                                       value="1" 
+                                       id="statusSwitch"
+                                       {{ $data->status ? 'checked' : '' }}>
+                                <label class="form-check-label" for="statusSwitch">
+                                    <i class="fas fa-check-circle"></i> Active Status
+                                </label>
+                            </div>
+                            <small class="form-hint">When active, this content will be visible on the website</small>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <div class="col-lg-4">
+                        <!-- Image Upload Card -->
+                        <div class="image-card">
+                            <div class="image-card-header">
+                                <i class="fas fa-image"></i>
+                                <span>Featured Image</span>
+                            </div>
+                            <div class="image-card-body">
+                                <div class="image-preview-container">
+                                    <img id="imagePreview"
+                                         src="{{ $data->image ? asset('uploads/who_we_are/'.$data->image) : 'https://via.placeholder.com/400x300?text=No+Image+Uploaded' }}"
+                                         alt="Preview">
+                                </div>
+
+                                <div class="file-upload-area">
+                                    <input type="file"
+                                           name="image"
+                                           id="imageInput"
+                                           class="file-input"
+                                           accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
+                                    <label for="imageInput" class="file-label">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <span>Choose image</span>
+                                    </label>
+                                    <small class="form-hint">
+                                        <i class="fas fa-info-circle"></i> JPG, PNG, WEBP, GIF up to 2MB<br>
+                                        Recommended: 800x600px
+                                    </small>
+                                </div>
+
+                                @if($data->image)
+                                <button type="button" class="btn-remove-image" id="removeImageBtn">
+                                    <i class="fas fa-trash-alt"></i> Remove Image
+                                </button>
+                                @endif
+
+                                @error('image')
+                                    <div class="invalid-feedback d-block mt-2">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Information Card -->
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Information</span>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-row">
+                                    <span class="info-label">Created:</span>
+                                    <span class="info-value">{{ $data->created_at ? $data->created_at->format('F d, Y H:i') : 'N/A' }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Last Updated:</span>
+                                    <span class="info-value">{{ $data->updated_at ? $data->updated_at->format('F d, Y H:i') : 'N/A' }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Status:</span>
+                                    <span class="info-value">
+                                        <span class="status-badge {{ $data->status ? 'active' : 'inactive' }}">
+                                            {{ $data->status ? 'Active' : 'Inactive' }}
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="form-card-footer">
+                <button type="button" class="btn-cancel" id="resetBtn">
+                    <i class="fas fa-undo-alt"></i> Reset
+                </button>
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="fas fa-save"></i> Update Content
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
 </div>
 
-{{-- SweetAlert CDN --}}
+<style>
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+/* Backend Styling */
+.backend-header {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 5px;
+}
+
+.page-subtitle {
+    color: #64748b;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* Form Card */
+.form-card {
+    background: white;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.form-card-header {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    padding: 25px 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.header-icon {
+    width: 55px;
+    height: 55px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-icon i {
+    font-size: 1.6rem;
+    color: #ffc107;
+}
+
+.header-title h3 {
+    color: white;
+    font-weight: 700;
+    margin-bottom: 5px;
+    font-size: 1.3rem;
+}
+
+.header-title p {
+    color: #94a3b8;
+    margin: 0;
+    font-size: 0.8rem;
+}
+
+.form-card-body {
+    padding: 35px;
+}
+
+.form-card-footer {
+    padding: 20px 35px 30px;
+    background: #f8fafc;
+    border-top: 1px solid #eef2f6;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    color: #0f172a;
+    display: block;
+}
+
+.form-label i {
+    margin-right: 6px;
+    color: #0d6efd;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.invalid-feedback {
+    font-size: 0.7rem;
+    color: #dc3545;
+    margin-top: 5px;
+    display: block;
+}
+
+.form-hint {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Character Counter */
+.char-counter {
+    text-align: right;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+.char-counter.text-warning {
+    color: #e0a800;
+}
+
+.char-counter.text-danger {
+    color: #dc3545;
+}
+
+/* Status Switch */
+.status-switch {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 16px;
+    border: 1px solid #eef2f6;
+}
+
+.form-check-input {
+    width: 40px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.form-check-label {
+    font-weight: 600;
+    margin-left: 8px;
+    cursor: pointer;
+}
+
+.form-check-label i {
+    color: #198754;
+}
+
+/* Image Card */
+.image-card {
+    background: white;
+    border-radius: 20px;
+    border: 1px solid #eef2f6;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.image-card-header {
+    background: #f8fafc;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.image-card-header i {
+    font-size: 1rem;
+    color: #0d6efd;
+}
+
+.image-card-header span {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.image-card-body {
+    padding: 20px;
+}
+
+.image-preview-container {
+    background: #f8fafc;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    border: 1px solid #eef2f6;
+}
+
+.image-preview-container img {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+/* File Upload */
+.file-upload-area {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.file-input {
+    position: absolute;
+    opacity: 0;
+    width: 0.1px;
+    height: 0.1px;
+}
+
+.file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 10px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+    color: #475569;
+    width: 100%;
+    justify-content: center;
+}
+
+.file-label:hover {
+    background: #eef2ff;
+    border-color: #0d6efd;
+}
+
+.file-label i {
+    color: #0d6efd;
+}
+
+.btn-remove-image {
+    background: rgba(220, 53, 69, 0.1);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 50px;
+    color: #dc3545;
+    font-weight: 500;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.btn-remove-image:hover {
+    background: #dc3545;
+    color: white;
+}
+
+/* Info Card */
+.info-card {
+    background: white;
+    border-radius: 20px;
+    border: 1px solid #eef2f6;
+    overflow: hidden;
+}
+
+.info-card-header {
+    background: #f8fafc;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.info-card-header i {
+    font-size: 1rem;
+    color: #0d6efd;
+}
+
+.info-card-header span {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.info-card-body {
+    padding: 15px 20px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.info-value {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.status-badge {
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.status-badge.active {
+    background: rgba(25, 135, 84, 0.1);
+    color: #198754;
+}
+
+.status-badge.inactive {
+    background: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+}
+
+/* Action Buttons */
+.btn-cancel {
+    background: #f1f5f9;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 50px;
+    color: #64748b;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-cancel:hover {
+    background: #e2e8f0;
+    transform: translateX(-2px);
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #0d6efd, #0a58ca);
+    border: none;
+    padding: 10px 28px;
+    border-radius: 50px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(13, 110, 253, 0.3);
+}
+
+.btn-submit i:last-child {
+    transition: transform 0.3s ease;
+}
+
+.btn-submit:hover i:last-child {
+    transform: translateX(5px);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .form-card-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .form-card-body {
+        padding: 25px;
+    }
+    
+    .image-card {
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .backend-header {
+        padding: 20px;
+    }
+    
+    .form-card-body {
+        padding: 20px;
+    }
+    
+    .form-card-footer {
+        flex-direction: column;
+    }
+    
+    .btn-cancel, .btn-submit {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-title {
+        font-size: 1.3rem;
+    }
+    
+    .form-card-header {
+        padding: 20px;
+    }
+    
+    .header-icon {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .header-icon i {
+        font-size: 1.3rem;
+    }
+    
+    .header-title h3 {
+        font-size: 1.1rem;
+    }
+}
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-{{-- Advanced JavaScript --}}
 <script>
 // ========== IMAGE PREVIEW ==========
 function previewImage(event) {
@@ -233,30 +700,34 @@ function updateCounters() {
     
     if (title && titleCounter) {
         const titleLength = title.value.length;
-        titleCounter.innerHTML = `${titleLength}/255`;
+        titleCounter.innerHTML = titleLength;
+        const titleWrapper = document.getElementById('titleCounterWrapper');
         if (titleLength > 255) {
-            titleCounter.classList.add('text-danger');
+            titleWrapper.classList.add('text-danger');
+            titleWrapper.classList.remove('text-warning');
         } else if (titleLength > 200) {
-            titleCounter.classList.add('text-warning');
-            titleCounter.classList.remove('text-danger');
+            titleWrapper.classList.add('text-warning');
+            titleWrapper.classList.remove('text-danger');
         } else {
-            titleCounter.classList.remove('text-danger', 'text-warning');
+            titleWrapper.classList.remove('text-danger', 'text-warning');
         }
     }
     
     if (description && descCounter) {
         const descLength = description.value.length;
-        descCounter.innerHTML = `${descLength}/5000`;
+        descCounter.innerHTML = descLength;
+        const descWrapper = document.getElementById('descCounterWrapper');
         if (descLength > 5000) {
-            descCounter.classList.add('text-danger');
+            descWrapper.classList.add('text-danger');
+            descWrapper.classList.remove('text-warning');
         } else if (descLength > 4500) {
-            descCounter.classList.add('text-warning');
-            descCounter.classList.remove('text-danger');
+            descWrapper.classList.add('text-warning');
+            descWrapper.classList.remove('text-danger');
         } else if (descLength < 50 && descLength > 0) {
-            descCounter.classList.add('text-warning');
-            descCounter.classList.remove('text-danger');
+            descWrapper.classList.add('text-warning');
+            descWrapper.classList.remove('text-danger');
         } else {
-            descCounter.classList.remove('text-danger', 'text-warning');
+            descWrapper.classList.remove('text-danger', 'text-warning');
         }
     }
 }
@@ -264,6 +735,9 @@ function updateCounters() {
 // ========== LIVE COUNTERS ==========
 document.getElementById('title')?.addEventListener('input', updateCounters);
 document.getElementById('description')?.addEventListener('input', updateCounters);
+
+// ========== IMAGE INPUT ==========
+document.getElementById('imageInput')?.addEventListener('change', previewImage);
 
 // ========== REMOVE IMAGE ==========
 document.getElementById('removeImageBtn')?.addEventListener('click', function() {
@@ -273,12 +747,11 @@ document.getElementById('removeImageBtn')?.addEventListener('click', function() 
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
+        cancelButtonColor: '#64748b',
         confirmButtonText: 'Yes, remove it',
         cancelButtonText: 'Cancel'
     }).then((result) => {
         if (result.isConfirmed) {
-            // Add hidden input to mark image for removal
             const form = document.getElementById('whoWeAreForm');
             const removeInput = document.createElement('input');
             removeInput.type = 'hidden';
@@ -286,7 +759,6 @@ document.getElementById('removeImageBtn')?.addEventListener('click', function() 
             removeInput.value = '1';
             form.appendChild(removeInput);
             
-            // Update preview
             document.getElementById('imagePreview').src = 'https://via.placeholder.com/400x300?text=No+Image';
             
             Swal.fire('Removed!', 'Image marked for removal.', 'success');
@@ -302,7 +774,7 @@ document.getElementById('resetBtn')?.addEventListener('click', function() {
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
+        cancelButtonColor: '#64748b',
         confirmButtonText: 'Yes, reset',
         cancelButtonText: 'Cancel'
     }).then((result) => {
@@ -353,34 +825,17 @@ document.getElementById('whoWeAreForm')?.addEventListener('submit', function(e) 
             icon: 'error',
             title: 'Validation Error',
             html: errors.join('<br>'),
-            confirmButtonColor: '#3085d6'
+            confirmButtonColor: '#0d6efd'
         });
         return;
     }
     
-    // Show loading state
-    const submitBtn = document.getElementById('submitBtn');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
-    
-    // Submit the form
     this.submit();
 });
 
 // ========== INITIALIZE ==========
 document.addEventListener('DOMContentLoaded', function() {
     updateCounters();
-    
-    // Add loading animation on form submit
-    const form = document.getElementById('whoWeAreForm');
-    form?.addEventListener('submit', function() {
-        const submitBtn = document.getElementById('submitBtn');
-        if (submitBtn && !submitBtn.disabled) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
-        }
-    });
 });
 
 // ========== SUCCESS/ERROR MESSAGES ==========
@@ -391,8 +846,9 @@ document.addEventListener('DOMContentLoaded', function() {
         text: '{{ session('success') }}',
         timer: 2500,
         showConfirmButton: false,
-        didClose: () => {
-            // Optional: reload or update any dynamic content
+        background: 'white',
+        customClass: {
+            popup: 'rounded-3'
         }
     });
 @endif
@@ -402,7 +858,7 @@ document.addEventListener('DOMContentLoaded', function() {
         icon: 'error',
         title: 'Error!',
         text: '{{ session('error') }}',
-        confirmButtonColor: '#d33'
+        confirmButtonColor: '#dc3545'
     });
 @endif
 
@@ -411,43 +867,9 @@ document.addEventListener('DOMContentLoaded', function() {
         icon: 'error',
         title: 'Validation Error',
         html: `{!! implode('<br>', $errors->all()) !!}`,
-        confirmButtonColor: '#d33'
+        confirmButtonColor: '#0d6efd'
     });
 @endif
 </script>
-
-{{-- Custom Styles --}}
-<style>
-.image-preview-container {
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-#imagePreview {
-    transition: transform 0.3s ease;
-}
-
-#imagePreview:hover {
-    transform: scale(1.02);
-}
-
-.form-control:focus, .form-select:focus {
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-}
-
-.card {
-    transition: box-shadow 0.3s ease;
-}
-
-.card:hover {
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-}
-
-.invalid-feedback {
-    display: block;
-}
-</style>
 
 @endsection

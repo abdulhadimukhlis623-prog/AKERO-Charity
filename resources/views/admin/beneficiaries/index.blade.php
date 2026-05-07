@@ -2,325 +2,134 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <style>
-        .beneficiary-card {
-            transition: all 0.3s ease;
-            border: none;
-            border-radius: 15px;
-            overflow: hidden;
-        }
-        
-        .beneficiary-avatar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #fff;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
-        .status-badge {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            display: inline-block;
-        }
-        
-        .modal-content {
-            border-radius: 20px;
-            border: none;
-        }
-        
-        .modal-header {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            border-radius: 20px 20px 0 0;
-        }
-        
-        .form-control, .form-select {
-            border-radius: 10px;
-            border: 1px solid #e0e0e0;
-            transition: all 0.3s;
-        }
-        
-        .form-control:focus, .form-select:focus {
-            border-color: #28a745;
-            box-shadow: 0 0 0 0.2rem rgba(40,167,69,0.1);
-        }
-        
-        .btn-custom {
-            border-radius: 10px;
-            padding: 10px 24px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-        
-        .btn-custom-primary {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            border: none;
-        }
-        
-        .btn-custom-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(40,167,69,0.4);
-            color: white;
-        }
-        
-        .photo-preview {
-            width: 100px;
-            height: 100px;
-            border-radius: 10px;
-            object-fit: cover;
-            margin-top: 10px;
-        }
-        
-        .detail-item {
-            padding: 12px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            margin-bottom: 10px;
-        }
-        
-        .detail-label {
-            font-weight: 600;
-            color: #28a745;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .detail-value {
-            font-size: 16px;
-            margin-top: 5px;
-            color: #333;
-        }
-        
-        .table-custom {
-            border-radius: 15px;
-            overflow: hidden;
-        }
-        
-        .table-custom thead {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-        }
-        
-        .action-btn {
-            padding: 5px 10px;
-            margin: 0 3px;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-        
-        .action-btn:hover {
-            transform: scale(1.05);
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .fade-in {
-            animation: fadeIn 0.5s ease;
-        }
-        
-        .is-invalid {
-            border-color: #dc3545 !important;
-        }
-        
-        .invalid-feedback {
-            display: none;
-            font-size: 12px;
-            color: #dc3545;
-            margin-top: 5px;
-        }
-        
-        .search-section {
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        
-        .search-container {
-            position: relative;
-            width: 100%;
-        }
-        
-        .search-container .search-icon {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #28a745;
-            z-index: 1;
-        }
-        
-        .search-container input {
-            padding-left: 45px;
-            border-radius: 50px;
-            border: 2px solid #e0e0e0;
-            transition: all 0.3s;
-            height: 45px;
-        }
-        
-        .search-container input:focus {
-            border-color: #28a745;
-            box-shadow: 0 0 0 0.2rem rgba(40,167,69,0.1);
-        }
-        
-        .filter-select {
-            border-radius: 50px;
-            border: 2px solid #e0e0e0;
-            padding: 8px 20px;
-            background: white;
-            cursor: pointer;
-            transition: all 0.3s;
-            height: 45px;
-        }
-        
-        .filter-select:focus {
-            border-color: #28a745;
-            box-shadow: 0 0 0 0.2rem rgba(40,167,69,0.1);
-        }
-        
-        .search-stats {
-            font-size: 14px;
-            color: #666;
-            margin-top: 15px;
-            padding-top: 10px;
-            border-top: 1px solid #e0e0e0;
-        }
-        
-        .no-results {
-            text-align: center;
-            padding: 50px;
-            color: #999;
-        }
-        
-        .no-results i {
-            font-size: 64px;
-            margin-bottom: 20px;
-            opacity: 0.5;
-        }
-        
-        .highlight {
-            background-color: #fff3cd;
-            padding: 0 2px;
-            border-radius: 3px;
-            font-weight: 600;
-        }
-        
-        .add-btn-wrapper {
-            text-align: right;
-        }
-        
-        @media (max-width: 768px) {
-            .add-btn-wrapper {
-                text-align: left;
-                margin-top: 15px;
-            }
-        }
-        
-        .project-badge {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            margin: 2px;
-        }
-        
-        .project-badge-ongoing {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .project-badge-completed {
-            background: #cce5ff;
-            color: #004085;
-        }
-        
-        .project-badge-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-    </style>
 
-    <!-- Header -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <h2 class="mb-0" style="color: #28a745;">
-                <i class="fas fa-hand-holding-heart me-2"></i>Beneficiary Management
-            </h2>
+    <!-- Page Header -->
+    <div class="backend-header mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="page-title">Beneficiary Management</h1>
+                <p class="page-subtitle">Manage your organization's beneficiaries</p>
+            </div>
+            <button type="button" class="btn-add" onclick="openCreateModal()">
+                <i class="fas fa-user-plus"></i>
+                <span>Add New Beneficiary</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ $beneficiaries->count() }}</h3>
+                    <p>Total Beneficiaries</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon bg-success">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ $beneficiaries->where('status', 1)->count() }}</h3>
+                    <p>Active Beneficiaries</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon bg-warning">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ $beneficiaries->where('status', 0)->count() }}</h3>
+                    <p>Inactive Beneficiaries</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon bg-info">
+                    <i class="fas fa-venus-mars"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ $beneficiaries->where('gender', 'male')->count() }} M / {{ $beneficiaries->where('gender', 'female')->count() }} F</h3>
+                    <p>Male / Female</p>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Search and Filter Section -->
-    <div class="search-section">
-        <div class="row align-items-center">
-            <div class="col-md-5 mb-3 mb-md-0">
-                <div class="search-container">
+    <div class="search-filter-card">
+        <div class="row align-items-center g-3">
+            <div class="col-md-5">
+                <div class="search-wrapper">
                     <i class="fas fa-search search-icon"></i>
                     <input type="text" 
                            id="searchInput" 
-                           class="form-control" 
+                           class="search-input" 
                            placeholder="Search by name, father name, tazkira, phone..."
                            autocomplete="off">
                 </div>
             </div>
-            <div class="col-md-3 mb-3 mb-md-0">
-                <select id="statusFilter" class="filter-select form-select">
+            <div class="col-md-3">
+                <select id="statusFilter" class="filter-select">
                     <option value="all">All Status</option>
                     <option value="1">Active</option>
                     <option value="0">Inactive</option>
                 </select>
             </div>
-            <div class="col-md-4 add-btn-wrapper">
-                <button type="button" class="btn btn-custom btn-custom-primary w-100 w-md-auto" onclick="openCreateModal()">
-                    <i class="fas fa-user-plus me-2"></i>Add New Beneficiary
-                </button>
+            <div class="col-md-4">
+                <div class="search-stats" id="searchStats">
+                    <i class="fas fa-users me-1"></i> Total: {{ $beneficiaries->count() }} beneficiaries
+                </div>
             </div>
-        </div>
-        <div class="search-stats" id="searchStats">
-            <i class="fas fa-users me-1"></i> Total: {{ $beneficiaries->count() }} beneficiaries
         </div>
     </div>
 
     <!-- Beneficiary Table -->
-    <div class="card shadow-sm beneficiary-card">
-        <div class="card-body p-0">
+    <div class="data-card">
+        <div class="data-card-header">
+            <div class="header-left">
+                <i class="fas fa-list-ul"></i>
+                <h5>All Beneficiaries</h5>
+            </div>
+        </div>
+        <div class="data-card-body">
             <div class="table-responsive">
-                <table class="table table-custom mb-0" id="beneficiaryTable">
+                <table class="modern-table" id="beneficiaryTable">
                     <thead>
                         <tr>
-                            <th style="width: 5%">#</th>
-                            <th style="width: 8%">Photo</th>
-                            <th style="width: 15%">Full Name</th>
-                            <th style="width: 12%">Father Name</th>
-                            <th style="width: 10%">Tazkira #</th>
-                            <th style="width: 15%">Location</th>
-                            <th style="width: 10%">Phone</th>
-                            <th style="width: 10%">Registered By</th>
-                            <th style="width: 8%">Status</th>
-                            <th style="width: 12%">Actions</th>
+                            <th width="5%">#</th>
+                            <th width="8%">Photo</th>
+                            <th width="15%">Full Name</th>
+                            <th width="12%">Father Name</th>
+                            <th width="10%">Tazkira #</th>
+                            <th width="12%">Location</th>
+                            <th width="10%">Phone</th>
+                            <th width="10%">Registered By</th>
+                            <th width="8%">Status</th>
+                            <th width="10%">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="beneficiaryTableBody">
                         @foreach($beneficiaries as $index => $item)
-                        <tr id="beneficiary-row-{{ $item->id }}" class="fade-in" data-status="{{ $item->status }}">
+                        <tr id="beneficiary-row-{{ $item->id }}" data-status="{{ $item->status }}">
                             <td>{{ $index + 1 }}</td>
                             <td>
                                 @if($item->photo)
-                                    <img src="{{ asset('storage/'.$item->photo) }}" 
-                                         class="beneficiary-avatar">
+                                    <div class="avatar-image">
+                                        <img src="{{ asset('storage/'.$item->photo) }}" alt="{{ $item->full_name }}">
+                                    </div>
                                 @else
-                                    <div class="bg-light d-flex align-items-center justify-content-center rounded-circle" style="width: 50px; height: 50px;">
-                                        <i class="fas fa-user text-secondary fa-2x"></i>
+                                    <div class="avatar-placeholder">
+                                        <i class="fas fa-user"></i>
                                     </div>
                                 @endif
                             </td>
@@ -328,41 +137,42 @@
                                 <strong>{{ $item->full_name }}</strong>
                                 <br>
                                 <small class="text-muted">{{ $item->date_of_birth ? \Carbon\Carbon::parse($item->date_of_birth)->age . ' yrs' : 'N/A' }}</small>
-                               </td>
+                            </td>
                             <td class="beneficiary-father">{{ $item->father_name }}</td>
                             <td class="beneficiary-tazkira">{{ $item->tazkira_number }}</td>
                             <td>
-                                {{ $item->province->name ?? 'N/A' }}<br>
-                                <small>{{ $item->district->name ?? 'N/A' }}</small>
-                                @if($item->village)
-                                    <br><small class="text-muted">{{ $item->village->name }}</small>
+                                {{ $item->province->name ?? 'N/A' }}
+                                @if($item->district)
+                                <br><small>{{ $item->district->name }}</small>
                                 @endif
                             </td>
                             <td class="beneficiary-phone">{{ $item->phone_number ?? '-' }}</td>
                             <td>{{ $item->registeredBy->first_name ?? '-' }} {{ $item->registeredBy->last_name ?? '' }}</td>
                             <td>
-                                <span class="status-badge {{ $item->status ? 'bg-success' : 'bg-secondary' }}">
+                                <span class="status-badge {{ $item->status ? 'active' : 'inactive' }}">
                                     {{ $item->status ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
                             <td>
-                                <button class="btn btn-info btn-sm action-btn" onclick="viewBeneficiary({{ $item->id }})" title="View">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                                <button class="btn btn-warning btn-sm action-btn" onclick="editBeneficiary({{ $item->id }})" title="Edit">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-danger btn-sm action-btn" onclick="deleteBeneficiary({{ $item->id }})" title="Delete">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                             </td>
-                         </tr>
+                                <div class="action-buttons">
+                                    <button class="action-btn view" onclick="viewBeneficiary({{ $item->id }})" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn edit" onclick="editBeneficiary({{ $item->id }})" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete" onclick="deleteBeneficiary({{ $item->id }})" title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
                         @endforeach
                     </tbody>
                 </table>
                 <div id="noResults" class="no-results" style="display: none;">
                     <i class="fas fa-user-slash"></i>
-                    <h4>No beneficiaries found</h4>
+                    <h5>No beneficiaries found</h5>
                     <p>Try adjusting your search or filter criteria</p>
                 </div>
             </div>
@@ -373,12 +183,12 @@
 <!-- Create/Edit Modal -->
 <div class="modal fade" id="beneficiaryModal" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content custom-modal">
             <div class="modal-header">
                 <h5 class="modal-title" id="modalTitle">
                     <i class="fas fa-user-plus me-2"></i>Add New Beneficiary
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="beneficiaryForm" enctype="multipart/form-data">
@@ -386,108 +196,139 @@
                     <input type="hidden" name="beneficiary_id" id="beneficiary_id">
                     <input type="hidden" name="_method" id="method" value="POST">
                     
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
-                            <input type="text" name="full_name" id="full_name" class="form-control" required>
-                            <div class="invalid-feedback" id="full_name_error"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" name="full_name" id="full_name" class="form-control" required>
+                                <div class="invalid-feedback" id="full_name_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Father Name <span class="text-danger">*</span></label>
-                            <input type="text" name="father_name" id="father_name" class="form-control" required>
-                            <div class="invalid-feedback" id="father_name_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Father Name <span class="text-danger">*</span></label>
+                                <input type="text" name="father_name" id="father_name" class="form-control" required>
+                                <div class="invalid-feedback" id="father_name_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
-                            <input type="date" name="date_of_birth" id="date_of_birth" class="form-control" required>
-                            <div class="invalid-feedback" id="date_of_birth_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                                <input type="date" name="date_of_birth" id="date_of_birth" class="form-control" required>
+                                <div class="invalid-feedback" id="date_of_birth_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Gender <span class="text-danger">*</span></label>
-                            <select name="gender" id="gender" class="form-select" required>
-                                <option value="">Select Gender</option>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
-                                <option value="other">Other</option>
-                            </select>
-                            <div class="invalid-feedback" id="gender_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Gender <span class="text-danger">*</span></label>
+                                <select name="gender" id="gender" class="form-control" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <div class="invalid-feedback" id="gender_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Tazkira Number <span class="text-danger">*</span></label>
-                            <input type="text" name="tazkira_number" id="tazkira_number" class="form-control" required>
-                            <div class="invalid-feedback" id="tazkira_number_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Tazkira Number <span class="text-danger">*</span></label>
+                                <input type="text" name="tazkira_number" id="tazkira_number" class="form-control" required>
+                                <div class="invalid-feedback" id="tazkira_number_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Phone Number</label>
-                            <input type="tel" name="phone_number" id="phone_number" class="form-control">
-                            <div class="invalid-feedback" id="phone_number_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" name="phone_number" id="phone_number" class="form-control">
+                                <div class="invalid-feedback" id="phone_number_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Province <span class="text-danger">*</span></label>
-                            <select name="province_id" id="province_id" class="form-select" required>
-                                <option value="">Select Province</option>
-                                @foreach($provinces as $province)
-                                    <option value="{{ $province->id }}">{{ $province->name }}</option>
-                                @endforeach
-                            </select>
-                            <div class="invalid-feedback" id="province_id_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Province <span class="text-danger">*</span></label>
+                                <select name="province_id" id="province_id" class="form-control" required>
+                                    <option value="">Select Province</option>
+                                    @foreach($provinces as $province)
+                                        <option value="{{ $province->id }}">{{ $province->name }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="invalid-feedback" id="province_id_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">District <span class="text-danger">*</span></label>
-                            <select name="district_id" id="district_id" class="form-select" required>
-                                <option value="">Select District</option>
-                            </select>
-                            <div class="invalid-feedback" id="district_id_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">District <span class="text-danger">*</span></label>
+                                <select name="district_id" id="district_id" class="form-control" required>
+                                    <option value="">Select District</option>
+                                </select>
+                                <div class="invalid-feedback" id="district_id_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Village</label>
-                            <select name="village_id" id="village_id" class="form-select">
-                                <option value="">Select Village</option>
-                            </select>
-                            <div class="invalid-feedback" id="village_id_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Village</label>
+                                <select name="village_id" id="village_id" class="form-control">
+                                    <option value="">Select Village</option>
+                                </select>
+                                <div class="invalid-feedback" id="village_id_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Registered By <span class="text-danger">*</span></label>
-                            <select name="registered_by" id="registered_by" class="form-select" required>
-                                <option value="">Select Staff</option>
-                                @foreach($staff as $staffMember)
-                                    <option value="{{ $staffMember->id }}">
-                                        {{ $staffMember->first_name }} {{ $staffMember->last_name }} - {{ $staffMember->position }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="invalid-feedback" id="registered_by_error"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Registered By <span class="text-danger">*</span></label>
+                                <select name="registered_by" id="registered_by" class="form-control" required>
+                                    <option value="">Select Staff</option>
+                                    @foreach($staff as $staffMember)
+                                        <option value="{{ $staffMember->id }}">
+                                            {{ $staffMember->first_name }} {{ $staffMember->last_name }} - {{ $staffMember->position }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="invalid-feedback" id="registered_by_error"></div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Status</label>
-                            <select name="status" id="status" class="form-select">
-                                <option value="1">Active</option>
-                                <option value="0">Inactive</option>
-                            </select>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Status</label>
+                                <select name="status" id="status" class="form-control">
+                                    <option value="1">Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                            </div>
                         </div>
                         
-                        <div class="col-md-12 mb-3">
-                            <label class="form-label">Photo</label>
-                            <input type="file" name="photo" id="photo" class="form-control" accept="image/*" onchange="previewPhoto(this)">
-                            <div class="invalid-feedback" id="photo_error"></div>
-                            <div id="photoPreview" class="mt-2"></div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-label">Photo</label>
+                                <div class="file-upload-area">
+                                    <input type="file" name="photo" id="photo" class="file-input" accept="image/*" onchange="previewPhoto(this)">
+                                    <label for="photo" class="file-label">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <span>Choose photo</span>
+                                    </label>
+                                    <small class="form-hint">JPG, PNG, GIF up to 2MB</small>
+                                </div>
+                                <div id="photoPreview" class="photo-preview-container mt-2"></div>
+                                <div class="invalid-feedback" id="photo_error"></div>
+                            </div>
                         </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-custom btn-custom-primary" onclick="saveBeneficiary()">
+                <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn-save" onclick="saveBeneficiary()">
                     <i class="fas fa-save me-2"></i>Save Beneficiary
                 </button>
             </div>
@@ -498,29 +339,633 @@
 <!-- View Modal -->
 <div class="modal fade" id="viewModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content custom-modal">
             <div class="modal-header">
                 <h5 class="modal-title">
                     <i class="fas fa-user me-2"></i>Beneficiary Details
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body" id="viewDetails">
-                <!-- Details will be loaded here -->
-            </div>
+            <div class="modal-body" id="viewDetails"></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn-cancel" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
 
+<style>
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+/* Backend Styling */
+.backend-header {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 5px;
+}
+
+.page-subtitle {
+    color: #64748b;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.btn-add {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 50px;
+    color: white;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+}
+
+/* Stat Cards */
+.stat-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.stat-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.stat-icon.bg-primary { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+.stat-icon.bg-success { background: linear-gradient(135deg, #28a745, #1e7e34); }
+.stat-icon.bg-warning { background: linear-gradient(135deg, #ffc107, #e0a800); }
+.stat-icon.bg-info { background: linear-gradient(135deg, #0dcaf0, #0aa2c0); }
+
+.stat-info h3 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin: 0;
+    color: #0f172a;
+}
+
+.stat-info p {
+    color: #64748b;
+    margin: 0;
+    font-size: 0.75rem;
+}
+
+/* Search Filter Card */
+.search-filter-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.search-wrapper {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 1;
+}
+
+.search-input {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border: 1px solid #e2e8f0;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+}
+
+.filter-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+}
+
+.search-stats {
+    background: #f8fafc;
+    padding: 10px 15px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    color: #64748b;
+    text-align: center;
+}
+
+/* Data Card */
+.data-card {
+    background: white;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.data-card-header {
+    display: flex;
+    align-items: center;
+    padding: 18px 25px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-left i {
+    font-size: 1.2rem;
+    color: #28a745;
+}
+
+.header-left h5 {
+    font-weight: 700;
+    margin: 0;
+    color: #0f172a;
+}
+
+.data-card-body {
+    padding: 0;
+}
+
+/* Modern Table */
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modern-table thead th {
+    padding: 15px 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #64748b;
+    background: #f8fafc;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.modern-table tbody td {
+    padding: 15px 20px;
+    font-size: 0.85rem;
+    color: #334155;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+.modern-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Avatar */
+.avatar-image {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.avatar-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 1.2rem;
+}
+
+/* Status Badge */
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-badge.active {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+}
+
+.status-badge.inactive {
+    background: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.action-btn.view {
+    background: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+}
+
+.action-btn.view:hover {
+    background: #0d6efd;
+    color: white;
+}
+
+.action-btn.edit {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+}
+
+.action-btn.edit:hover {
+    background: #ffc107;
+    color: white;
+}
+
+.action-btn.delete {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.action-btn.delete:hover {
+    background: #dc3545;
+    color: white;
+}
+
+/* No Results */
+.no-results {
+    text-align: center;
+    padding: 50px;
+    color: #94a3b8;
+}
+
+.no-results i {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.no-results h5 {
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.no-results p {
+    color: #94a3b8;
+}
+
+/* Modal */
+.custom-modal {
+    border: none;
+    border-radius: 28px;
+    overflow: hidden;
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #1e7e34, #28a745);
+    color: white;
+    border: none;
+    padding: 20px 25px;
+}
+
+.modal-header .modal-title {
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: white;
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+    opacity: 0.8;
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+.modal-footer {
+    padding: 15px 25px 25px;
+    border: none;
+    gap: 12px;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    color: #0f172a;
+    display: block;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.invalid-feedback {
+    display: block;
+    font-size: 0.7rem;
+    color: #dc3545;
+    margin-top: 5px;
+}
+
+/* File Upload */
+.file-upload-area {
+    position: relative;
+}
+
+.file-input {
+    position: absolute;
+    opacity: 0;
+    width: 0.1px;
+    height: 0.1px;
+}
+
+.file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 10px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.file-label:hover {
+    background: #eef2ff;
+    border-color: #28a745;
+}
+
+.file-label i {
+    color: #28a745;
+}
+
+.form-hint {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: 5px;
+    display: block;
+}
+
+.photo-preview-container {
+    margin-top: 10px;
+}
+
+.photo-preview {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+/* Buttons */
+.btn-cancel {
+    background: #f1f5f9;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+    background: #e2e8f0;
+}
+
+.btn-save {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    border: none;
+    padding: 10px 28px;
+    border-radius: 50px;
+    font-weight: 600;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+}
+
+/* Highlight for search */
+.highlight {
+    background-color: #fff3cd;
+    padding: 0 2px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .stat-card {
+        padding: 15px;
+    }
+    
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 1.2rem;
+    }
+    
+    .stat-info h3 {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .backend-header {
+        padding: 20px;
+    }
+    
+    .btn-add {
+        padding: 8px 18px;
+        font-size: 0.85rem;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .search-filter-card {
+        padding: 15px;
+    }
+    
+    .modern-table thead {
+        display: none;
+    }
+    
+    .modern-table tbody tr {
+        display: block;
+        margin-bottom: 15px;
+        border: 1px solid #eef2f6;
+        border-radius: 16px;
+        padding: 15px;
+    }
+    
+    .modern-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border: none;
+    }
+    
+    .modern-table tbody td:before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 0.75rem;
+        margin-right: 15px;
+        min-width: 100px;
+    }
+    
+    .action-buttons {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-title {
+        font-size: 1.3rem;
+    }
+    
+    .stat-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stat-icon {
+        margin: 0 auto;
+    }
+    
+    .modal-body {
+        padding: 20px;
+    }
+}
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-// Initialize modals when document is ready
+// Initialize modals
+let beneficiaryModal, viewModal;
+
 document.addEventListener('DOMContentLoaded', function() {
-    window.beneficiaryModal = new bootstrap.Modal(document.getElementById('beneficiaryModal'));
-    window.viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+    beneficiaryModal = new bootstrap.Modal(document.getElementById('beneficiaryModal'));
+    viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+    
+    // Add data-label attributes for responsive table
+    const tableHeaders = document.querySelectorAll('#beneficiaryTable thead th');
+    const tableRows = document.querySelectorAll('#beneficiaryTable tbody tr');
+    
+    tableRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        cells.forEach((cell, index) => {
+            if (tableHeaders[index]) {
+                let headerText = tableHeaders[index].innerText;
+                cell.setAttribute('data-label', headerText);
+            }
+        });
+    });
     
     // Province change event
     document.getElementById('province_id').addEventListener('change', function() {
@@ -543,7 +988,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     villageSelect.disabled = true;
                 })
                 .catch(error => {
-                    console.error('Error loading districts:', error);
+                    console.error('Error:', error);
                     districtSelect.innerHTML = '<option value="">Error loading districts</option>';
                 });
         } else {
@@ -572,7 +1017,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     villageSelect.disabled = false;
                 })
                 .catch(error => {
-                    console.error('Error loading villages:', error);
+                    console.error('Error:', error);
                     villageSelect.innerHTML = '<option value="">Error loading villages</option>';
                 });
         } else {
@@ -585,22 +1030,12 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeSearchAndFilter();
 });
 
-// Search and Filter Functions
 function initializeSearchAndFilter() {
     const searchInput = document.getElementById('searchInput');
     const statusFilter = document.getElementById('statusFilter');
     
-    if (searchInput) {
-        searchInput.addEventListener('keyup', function() {
-            filterTable();
-        });
-    }
-    
-    if (statusFilter) {
-        statusFilter.addEventListener('change', function() {
-            filterTable();
-        });
-    }
+    if (searchInput) searchInput.addEventListener('keyup', () => filterTable());
+    if (statusFilter) statusFilter.addEventListener('change', () => filterTable());
 }
 
 function filterTable() {
@@ -608,47 +1043,14 @@ function filterTable() {
     const statusFilter = document.getElementById('statusFilter').value;
     const tableRows = document.querySelectorAll('#beneficiaryTableBody tr');
     let visibleCount = 0;
-    let searchTerms = searchTerm.split(' ').filter(term => term.length > 0);
     
     tableRows.forEach(row => {
         let showRow = true;
+        const rowText = row.innerText.toLowerCase();
+        const rowStatus = row.getAttribute('data-status');
         
-        const nameCell = row.querySelector('.beneficiary-name');
-        const fatherCell = row.querySelector('.beneficiary-father');
-        const tazkiraCell = row.querySelector('.beneficiary-tazkira');
-        const phoneCell = row.querySelector('.beneficiary-phone');
-        const locationCell = row.cells[5];
-        
-        let rowText = '';
-        if (nameCell) rowText += nameCell.textContent.toLowerCase() + ' ';
-        if (fatherCell) rowText += fatherCell.textContent.toLowerCase() + ' ';
-        if (tazkiraCell) rowText += tazkiraCell.textContent.toLowerCase() + ' ';
-        if (phoneCell) rowText += phoneCell.textContent.toLowerCase() + ' ';
-        if (locationCell) rowText += locationCell.textContent.toLowerCase() + ' ';
-        
-        if (searchTerm.length > 0) {
-            let allTermsFound = true;
-            for (let term of searchTerms) {
-                if (!rowText.includes(term)) {
-                    allTermsFound = false;
-                    break;
-                }
-            }
-            showRow = allTermsFound;
-        }
-        
-        if (showRow && statusFilter !== 'all') {
-            const rowStatus = row.getAttribute('data-status');
-            if (rowStatus !== statusFilter) {
-                showRow = false;
-            }
-        }
-        
-        if (showRow && searchTerm.length > 0) {
-            highlightText(row, searchTerms);
-        } else {
-            removeHighlight(row);
-        }
+        if (searchTerm && !rowText.includes(searchTerm)) showRow = false;
+        if (showRow && statusFilter !== 'all' && rowStatus !== statusFilter) showRow = false;
         
         if (showRow) {
             row.style.display = '';
@@ -672,7 +1074,7 @@ function filterTable() {
     }
     
     if (statsDiv) {
-        if (searchTerm.length > 0 || statusFilter !== 'all') {
+        if (searchTerm || statusFilter !== 'all') {
             statsDiv.innerHTML = `<i class="fas fa-filter me-1"></i> Showing ${visibleCount} of ${totalRows} beneficiaries`;
         } else {
             statsDiv.innerHTML = `<i class="fas fa-users me-1"></i> Total: ${totalRows} beneficiaries`;
@@ -680,41 +1082,6 @@ function filterTable() {
     }
 }
 
-function highlightText(row, searchTerms) {
-    const textElements = row.querySelectorAll('.beneficiary-name, .beneficiary-father, .beneficiary-tazkira, .beneficiary-phone, td:nth-child(6)');
-    
-    textElements.forEach(element => {
-        if (!element) return;
-        
-        let originalText = element.getAttribute('data-original-text');
-        if (!originalText) {
-            originalText = element.innerHTML;
-            element.setAttribute('data-original-text', originalText);
-        }
-        
-        let highlightedText = originalText;
-        for (let term of searchTerms) {
-            const regex = new RegExp(`(${term})`, 'gi');
-            highlightedText = highlightedText.replace(regex, '<span class="highlight">$1</span>');
-        }
-        
-        element.innerHTML = highlightedText;
-    });
-}
-
-function removeHighlight(row) {
-    const textElements = row.querySelectorAll('.beneficiary-name, .beneficiary-father, .beneficiary-tazkira, .beneficiary-phone, td:nth-child(6)');
-    
-    textElements.forEach(element => {
-        const originalText = element.getAttribute('data-original-text');
-        if (originalText) {
-            element.innerHTML = originalText;
-            element.removeAttribute('data-original-text');
-        }
-    });
-}
-
-// Photo preview
 function previewPhoto(input) {
     let preview = document.getElementById('photoPreview');
     preview.innerHTML = '';
@@ -728,7 +1095,6 @@ function previewPhoto(input) {
     }
 }
 
-// Open create modal
 function openCreateModal() {
     document.getElementById('beneficiaryForm').reset();
     document.getElementById('beneficiary_id').value = '';
@@ -738,10 +1104,9 @@ function openCreateModal() {
     document.getElementById('district_id').innerHTML = '<option value="">Select District</option>';
     document.getElementById('village_id').innerHTML = '<option value="">Select Village</option>';
     clearErrors();
-    window.beneficiaryModal.show();
+    beneficiaryModal.show();
 }
 
-// Edit beneficiary
 function editBeneficiary(id) {
     clearErrors();
     document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Beneficiary';
@@ -763,14 +1128,11 @@ function editBeneficiary(id) {
                 document.getElementById('registered_by').value = beneficiary.registered_by;
                 document.getElementById('status').value = beneficiary.status;
                 
-                // Trigger province change to load districts
                 const event = new Event('change');
                 document.getElementById('province_id').dispatchEvent(event);
                 
-                // Wait for districts to load then set values
                 setTimeout(() => {
                     document.getElementById('district_id').value = beneficiary.district_id;
-                    // Trigger district change to load villages
                     document.getElementById('district_id').dispatchEvent(event);
                     
                     setTimeout(() => {
@@ -781,146 +1143,43 @@ function editBeneficiary(id) {
                 }, 300);
                 
                 if (beneficiary.photo) {
-                    document.getElementById('photoPreview').innerHTML = `
-                        <img src="/storage/${beneficiary.photo}" class="photo-preview" alt="Current Photo">
-                        <small class="text-muted d-block">Current photo</small>
-                    `;
-                } else {
-                    document.getElementById('photoPreview').innerHTML = '';
+                    document.getElementById('photoPreview').innerHTML = `<img src="/storage/${beneficiary.photo}" class="photo-preview" alt="Current Photo"><small class="text-muted d-block mt-1">Current photo</small>`;
                 }
-                
-                window.beneficiaryModal.show();
-            } else {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error!',
-                    text: 'Failed to load beneficiary data',
-                    timer: 3000
-                });
+                beneficiaryModal.show();
             }
         })
-        .catch(error => {
-            console.error('Error:', error);
-            Swal.fire({
-                icon: 'error',
-                title: 'Error!',
-                text: 'Failed to load beneficiary data',
-                timer: 3000
-            });
-        });
+        .catch(error => console.error('Error:', error));
 }
 
-// View beneficiary
 function viewBeneficiary(id) {
     fetch(`/admin/beneficiaries/${id}`)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
                 let beneficiary = data.beneficiary;
-                let projectsHtml = '';
-                
-                if (beneficiary.projects && beneficiary.projects.length > 0) {
-                    projectsHtml = '<div class="mt-4"><h6 class="fw-bold mb-3">Related Projects</h6><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Project</th><th>Assistance Type</th><th>Assigned Date</th><th>Status</th></tr></thead><tbody>';
-                    beneficiary.projects.forEach(project => {
-                        projectsHtml += `<tr>
-                            <td>${escapeHtml(project.title)}</td>
-                            <td><span class="badge bg-info">${escapeHtml(project.pivot.assistance_type)}</span></td>
-                            <td>${project.pivot.assigned_date}</td>
-                            <td><span class="project-badge project-badge-${project.status}">${escapeHtml(project.status)}</span></td>
-                        </tr>`;
-                    });
-                    projectsHtml += '</tbody></table></div></div>';
-                } else {
-                    projectsHtml = '<div class="mt-4"><p class="text-muted">No projects assigned yet.</p></div>';
-                }
-                
                 document.getElementById('viewDetails').innerHTML = `
                     <div class="text-center mb-4">
                         ${beneficiary.photo ? 
-                            `<img src="/storage/${beneficiary.photo}" class="rounded-circle shadow" width="120" height="120" style="object-fit: cover;">` :
-                            `<div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px;">
-                                <i class="fas fa-user fa-4x text-secondary"></i>
-                            </div>`
+                            `<img src="/storage/${beneficiary.photo}" class="rounded-circle shadow" width="100" height="100" style="object-fit: cover;">` :
+                            `<div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" style="width: 100px; height: 100px;"><i class="fas fa-user fa-3x text-secondary"></i></div>`
                         }
                     </div>
                     <div class="row">
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Full Name</div>
-                                <div class="detail-value"><strong>${escapeHtml(beneficiary.full_name)}</strong></div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Father Name</div>
-                                <div class="detail-value">${escapeHtml(beneficiary.father_name)}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Date of Birth</div>
-                                <div class="detail-value">${beneficiary.date_of_birth} (Age: ${calculateAge(beneficiary.date_of_birth)} years)</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Gender</div>
-                                <div class="detail-value">${escapeHtml(beneficiary.gender)}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Tazkira Number</div>
-                                <div class="detail-value">${escapeHtml(beneficiary.tazkira_number)}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Phone Number</div>
-                                <div class="detail-value">${escapeHtml(beneficiary.phone_number || '-')}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Location</div>
-                                <div class="detail-value">
-                                    ${escapeHtml(beneficiary.province?.name || 'N/A')}<br>
-                                    ${escapeHtml(beneficiary.district?.name || 'N/A')}
-                                    ${beneficiary.village ? `<br>${escapeHtml(beneficiary.village.name)}` : ''}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Registered By</div>
-                                <div class="detail-value">${escapeHtml(beneficiary.registered_by?.first_name || '-')} ${escapeHtml(beneficiary.registered_by?.last_name || '')}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="detail-item">
-                                <div class="detail-label">Status</div>
-                                <div class="detail-value">
-                                    <span class="status-badge ${beneficiary.status ? 'bg-success' : 'bg-secondary'}">
-                                        ${beneficiary.status ? 'Active' : 'Inactive'}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Full Name</div><div class="detail-value"><strong>${escapeHtml(beneficiary.full_name)}</strong></div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Father Name</div><div class="detail-value">${escapeHtml(beneficiary.father_name)}</div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Date of Birth</div><div class="detail-value">${beneficiary.date_of_birth} (Age: ${calculateAge(beneficiary.date_of_birth)} years)</div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Gender</div><div class="detail-value">${escapeHtml(beneficiary.gender)}</div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Tazkira Number</div><div class="detail-value">${escapeHtml(beneficiary.tazkira_number)}</div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Phone Number</div><div class="detail-value">${escapeHtml(beneficiary.phone_number || '-')}</div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Location</div><div class="detail-value">${escapeHtml(beneficiary.province?.name || 'N/A')}<br>${escapeHtml(beneficiary.district?.name || 'N/A')}${beneficiary.village ? `<br>${escapeHtml(beneficiary.village.name)}` : ''}</div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Registered By</div><div class="detail-value">${escapeHtml(beneficiary.registered_by?.first_name || '-')} ${escapeHtml(beneficiary.registered_by?.last_name || '')}</div></div></div>
+                        <div class="col-md-6"><div class="detail-item"><div class="detail-label">Status</div><div class="detail-value"><span class="status-badge ${beneficiary.status ? 'active' : 'inactive'}">${beneficiary.status ? 'Active' : 'Inactive'}</span></div></div></div>
                     </div>
-                    ${projectsHtml}
                 `;
-                window.viewModal.show();
+                viewModal.show();
             }
         })
-        .catch(error => {
-            console.error('Error:', error);
-            Swal.fire({
-                icon: 'error',
-                title: 'Error!',
-                text: 'Failed to load beneficiary details',
-                timer: 3000
-            });
-        });
+        .catch(error => console.error('Error:', error));
 }
 
 function calculateAge(dateOfBirth) {
@@ -928,137 +1187,80 @@ function calculateAge(dateOfBirth) {
     const birthDate = new Date(dateOfBirth);
     let age = today.getFullYear() - birthDate.getFullYear();
     const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-    }
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
     return age;
 }
 
-// Save beneficiary
 function saveBeneficiary() {
-    let form = document.getElementById('beneficiaryForm');
-    let formData = new FormData(form);
+    let formData = new FormData(document.getElementById('beneficiaryForm'));
     let beneficiaryId = document.getElementById('beneficiary_id').value;
     let method = document.getElementById('method').value;
     
-    if (method === 'PUT') {
-        formData.append('_method', 'PUT');
-    }
+    if (method === 'PUT') formData.append('_method', 'PUT');
     
     let url = beneficiaryId ? `/admin/beneficiaries/${beneficiaryId}` : '/admin/beneficiaries';
     
     fetch(url, {
         method: 'POST',
         body: formData,
-        headers: {
-            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
-        }
+        headers: { 'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value }
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            Swal.fire({
-                icon: 'success',
-                title: 'Success!',
-                text: data.message,
-                timer: 2000,
-                showConfirmButton: false
-            });
-            window.beneficiaryModal.hide();
+            Swal.fire({ icon: 'success', title: 'Success!', text: data.message, timer: 2000, showConfirmButton: false });
+            beneficiaryModal.hide();
             setTimeout(() => location.reload(), 1500);
         } else if (data.errors) {
             displayErrors(data.errors);
-            Swal.fire({
-                icon: 'error',
-                title: 'Validation Error',
-                text: 'Please check the form for errors',
-                timer: 3000
-            });
+            Swal.fire({ icon: 'error', title: 'Validation Error', text: 'Please check the form for errors', timer: 3000 });
         }
     })
-    .catch(error => {
-        console.error('Error:', error);
-        Swal.fire({
-            icon: 'error',
-            title: 'Error!',
-            text: 'Something went wrong!',
-            timer: 3000
-        });
-    });
+    .catch(error => console.error('Error:', error));
 }
 
-// Delete beneficiary
 function deleteBeneficiary(id) {
     Swal.fire({
         title: 'Are you sure?',
         text: "You won't be able to revert this!",
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#64748b',
         confirmButtonText: 'Yes, delete it!'
     }).then((result) => {
         if (result.isConfirmed) {
             fetch(`/admin/beneficiaries/${id}`, {
                 method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
-                    'Content-Type': 'application/json'
-                }
+                headers: { 'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value, 'Content-Type': 'application/json' }
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    Swal.fire(
-                        'Deleted!',
-                        data.message,
-                        'success'
-                    );
+                    Swal.fire('Deleted!', data.message, 'success');
                     setTimeout(() => location.reload(), 1500);
-                } else {
-                    Swal.fire('Error!', data.message, 'error');
                 }
             })
-            .catch(error => {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error!',
-                    text: 'Failed to delete beneficiary',
-                    timer: 3000
-                });
-            });
+            .catch(error => console.error('Error:', error));
         }
     });
 }
 
-// Display validation errors
 function displayErrors(errors) {
     clearErrors();
     for (let field in errors) {
         let errorDiv = document.getElementById(`${field}_error`);
         let input = document.getElementById(field);
-        if (errorDiv) {
-            errorDiv.textContent = errors[field][0];
-            errorDiv.style.display = 'block';
-        }
-        if (input) {
-            input.classList.add('is-invalid');
-        }
+        if (errorDiv) { errorDiv.textContent = errors[field][0]; errorDiv.style.display = 'block'; }
+        if (input) input.classList.add('is-invalid');
     }
 }
 
-// Clear validation errors
 function clearErrors() {
-    document.querySelectorAll('.invalid-feedback').forEach(el => {
-        el.textContent = '';
-        el.style.display = 'none';
-    });
-    document.querySelectorAll('.form-control, .form-select').forEach(el => {
-        el.classList.remove('is-invalid');
-    });
+    document.querySelectorAll('.invalid-feedback').forEach(el => { el.textContent = ''; el.style.display = 'none'; });
+    document.querySelectorAll('.form-control').forEach(el => el.classList.remove('is-invalid'));
 }
 
-// Escape HTML to prevent XSS
 function escapeHtml(text) {
     if (!text) return '';
     const div = document.createElement('div');

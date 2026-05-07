@@ -27,6 +27,34 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\BeneficiaryController;
 
+// Admin routes
+Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () {
+    // Job management - Explicit routes
+    Route::get('admin/jobs/{job}', [App\Http\Controllers\Admin\JobController::class, 'show'])->name('admin.jobs.show');
+    Route::get('/jobs', [App\Http\Controllers\Admin\JobController::class, 'index'])->name('jobs.index');
+    Route::get('/jobs/create', [App\Http\Controllers\Admin\JobController::class, 'create'])->name('jobs.create');
+    Route::post('/jobs', [App\Http\Controllers\Admin\JobController::class, 'store'])->name('jobs.store');
+    Route::get('/jobs/{job}', [App\Http\Controllers\Admin\JobController::class, 'show'])->name('jobs.show');
+    Route::get('/jobs/{job}/edit', [App\Http\Controllers\Admin\JobController::class, 'edit'])->name('jobs.edit');
+    Route::put('/jobs/{job}', [App\Http\Controllers\Admin\JobController::class, 'update'])->name('jobs.update');
+    Route::delete('/jobs/{job}', [App\Http\Controllers\Admin\JobController::class, 'destroy'])->name('jobs.destroy');
+    Route::patch('/admin/jobs/{job}/toggle-status', [App\Http\Controllers\Admin\JobController::class, 'TogglseStatus'])
+    ->name('admin.jobs.toggle-status');
+    // Helper route for districts
+    Route::get('/districts/{province}', [App\Http\Controllers\Admin\JobController::class, 'getDistricts'])->name('districts.get');
+    
+    // Application management
+    Route::get('/applications', [App\Http\Controllers\Admin\JobApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/applications/{application}', [App\Http\Controllers\Admin\JobApplicationController::class, 'show'])->name('applications.show');
+    Route::put('/applications/{application}/status', [App\Http\Controllers\Admin\JobApplicationController::class, 'updateStatus'])->name('applications.status');
+    Route::get('/applications/{application}/download', [App\Http\Controllers\Admin\JobApplicationController::class, 'downloadResume'])->name('applications.download');
+});
+
+// Frontend routes
+Route::get('work-with-us', [App\Http\Controllers\Frontend\JobController::class, 'index'])->name('jobs.index');
+Route::get('work-with-us/{slug}', [App\Http\Controllers\Frontend\JobController::class, 'show'])->name('jobs.show');
+Route::get('work-with-us/{slug}/apply', [App\Http\Controllers\Frontend\JobController::class, 'apply'])->name('jobs.apply');
+Route::post('work-with-us/{slug}/apply', [App\Http\Controllers\Frontend\JobController::class, 'storeApplication'])->name('jobs.application.store');
 //////////////////...Start Our FrontEnd Work...///////////////
 Route::get('/', [FrontendController::class,'index'])
     ->name('frontend.index');
@@ -125,6 +153,19 @@ Route::prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'index'])
         ->name('dashboard');
 //End AdminDashboard All Route
+
+
+// routes/web.php - Add these routes inside your admin middleware group
+
+
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    // Profile Routes
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/image', [ProfileController::class, 'removeImage'])->name('profile.remove-image');
+      Route::get('/change-password', [ProfileController::class, 'showChangePasswordForm'])->name('change-password.form');
+    Route::put('/change-password', [ProfileController::class, 'updatePassword'])->name('change-password.update');
+});
 
 //Start of Province Route
 
@@ -258,13 +299,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
 //Start ReportController all Route
 
 
-Route::prefix('admin')->name('admin.')->group(function () {
-
-    Route::resource('reports',ReportController::class);
-
-    Route::get('reports/{report}/download',
-        [ReportController::class, 'download']
-    )->name('reports.download');
+Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
+    Route::get('reports/{id}/edit', [ReportController::class, 'edit'])->name('reports.edit');
+    Route::put('reports/{id}', [ReportController::class, 'update'])->name('reports.update');
+    Route::get('reports/{id}', [ReportController::class, 'show'])->name('reports.show');
+    Route::delete('reports/{id}', [ReportController::class, 'destroy'])->name('reports.destroy');
+    Route::get('reports/{id}/download', [ReportController::class, 'download'])->name('reports.download');
 });
 
 //End ReportController all Route
@@ -273,20 +315,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::prefix('admin')->group(function(){
 
 Route::resource('hero',HeroSliderController::class);
+    Route::patch('hero/{id}/toggle-status', [HeroSliderController::class, 'toggleStatus'])->name('hero.toggle-status');
 
 });
 //End HeroSlider all Route
 //Start GalleryController all Route
 
 Route::prefix('admin')->group(function(){
-
     Route::resource('gallery', GalleryController::class);
-
-    // AJAX route to get projects by category
-    Route::get('get-projects/{category_id}', [GalleryController::class,'getProjects'])
-        ->name('admin.get.projects');
+    
+    // AJAX routes for gallery
+    Route::get('get-projects/{category_id}', [GalleryController::class, 'getProjects'])->name('admin.get.projects');
+    Route::get('gallery-data/{id}', [GalleryController::class, 'getGalleryData']);
+    Route::post('gallery-store', [GalleryController::class, 'ajaxStore']);
+    Route::put('gallery-update/{id}', [GalleryController::class, 'ajaxUpdate']);
+    Route::delete('gallery-delete/{id}', [GalleryController::class, 'ajaxDelete']);
+    Route::delete('gallery-remove-image/{galleryId}/{imageIndex}', [GalleryController::class, 'removeImage']);
 });
-
 // Admin Routes (Protected by auth middleware)
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/messages', [ContactController::class, 'index'])->name('messages.index');
@@ -322,14 +367,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::get('/admin/search-beneficiaries', [App\Http\Controllers\ProjectController::class, 'searchBeneficiaries'])->name('admin.search.beneficiaries');
 Route::get('/admin/search-staff', [App\Http\Controllers\ProjectController::class, 'searchStaff'])->name('admin.search.staff');
 Route::patch('/admin/hero/{id}/toggle-status', [HeroSliderController::class, 'toggleStatus'])->name('hero.toggle-status');
-});
-
-
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

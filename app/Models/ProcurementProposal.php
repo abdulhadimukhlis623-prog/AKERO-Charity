@@ -13,7 +13,7 @@ class ProcurementProposal extends Model
         'procurement_item_id', 'company_name', 'contact_person', 'email',
         'phone', 'product_name', 'product_description', 'quantity_offered',
         'unit_price', 'total_price', 'delivery_time', 'specifications',
-        'warranty_period', 'additional_documents', 'terms_conditions',
+        'warranty_period', 'additional_documents', 'proposal_file', 'terms_conditions',
         'status', 'admin_notes', 'reviewed_at', 'reviewed_by'
     ];
     

@@ -27,26 +27,35 @@ class FrontendController extends Controller
 {
 
     public function index()
-    {
-        $categories = Category::where('status',1)->latest()->get();
-        $reports = Report::with('user')->latest()->get();
-        $donors = Donor::where('status', 1)->latest()->get(); 
-         $recentBlogs = Blog::latest('published_at')
-        ->take(3)
-        ->get();
-            // Calculate total beneficiaries
-$totalBeneficiaries = \App\Models\BeneficiaryProject::distinct('beneficiary_id')->count('beneficiary_id');
-     // Load all galleries with category and project
-
-     $galleries = Gallery::with(['category', 'project'])
+{
+    $categories = Category::where('status',1)->latest()->get();
+    $reports = Report::with('user')->latest()->take(3)->get();
+    $donors = Donor::where('status', 1)->latest()->get(); 
+    $recentBlogs = Blog::latest('published_at')->take(3)->get();
+    
+    // Calculate total beneficiaries from both selection types
+    $totalBeneficiaries = \App\Models\Project::selectRaw('
+        SUM(
+            CASE 
+                WHEN beneficiary_selection_type = "number" THEN COALESCE(expected_beneficiary_count, 0)
+                ELSE COALESCE(
+                    (SELECT COUNT(DISTINCT beneficiary_id) FROM beneficiary_project 
+                     WHERE beneficiary_project.project_id = projects.id), 0
+                )
+            END
+        ) as total
+    ')->value('total') ?? 0;
+    
+    // Load all galleries with category and project
+    $galleries = Gallery::with(['category', 'project'])
                     ->where('status',1)
                     ->latest()
                     ->get();
 
-        $whoWeAre = WhoWeAre::first();
-        return view('frontend.index', compact('categories', 'reports','donors','recentBlogs','totalBeneficiaries','galleries','whoWeAre'));
-    }
-
+    $whoWeAre = WhoWeAre::first();
+    
+    return view('frontend.index', compact('categories', 'reports', 'donors', 'recentBlogs', 'totalBeneficiaries', 'galleries', 'whoWeAre'));
+}
 
 
      public function AboutUsPage()
@@ -62,10 +71,25 @@ $totalBeneficiaries = \App\Models\BeneficiaryProject::distinct('beneficiary_id')
             ->where('year', $currentYear)
             ->get();
 
+            $totalBeneficiaries = \App\Models\Project::selectRaw('
+    SUM(
+        CASE 
+            WHEN beneficiary_selection_type = "number" THEN COALESCE(expected_beneficiary_count, 0)
+            ELSE COALESCE(
+                (SELECT COUNT(DISTINCT beneficiary_id) 
+                 FROM beneficiary_project 
+                 WHERE beneficiary_project.project_id = projects.id), 0
+            )
+        END
+    ) as total
+')->value('total') ?? 0;
+
+
         return view('frontend.about.index', compact(
             'about',
             'achievements',
-            'currentYear'
+            'currentYear',
+            'totalBeneficiaries'
         ));
     }
 
@@ -162,9 +186,16 @@ public function categoryProjects($slug)
 
         $totalProjects = Project::count();
         $categoryProjectsCount = $projects->count();
-       $totalBeneficiaries = \App\Models\BeneficiaryProject::whereIn('project_id', $projects->pluck('id'))
-    ->distinct('beneficiary_id')
-    ->count('beneficiary_id');
+     $totalBeneficiaries = 0;
+foreach ($projects as $project) {
+    if ($project->beneficiary_selection_type == 'number') {
+        $totalBeneficiaries += $project->expected_beneficiary_count ?? 0;
+    } else {
+        $totalBeneficiaries += $project->beneficiaryAssignments()
+            ->distinct('beneficiary_id')
+            ->count('beneficiary_id');
+    }
+}
 
         return view('frontend.projects.category', compact(
             'category',
@@ -194,9 +225,11 @@ public function categoryProjects($slug)
         );
     }
 
+  
+
    public function projectDetails($slug)
 {
-    $project = Project::with(['donor', 'provinces', 'category'])
+    $project = Project::with(['donor', 'provinces', 'category', 'gallery'])
         ->withCount(['beneficiaries as unique_beneficiaries' => function($query) {
             $query->select(\DB::raw('COUNT(DISTINCT beneficiary_id)'));
         }])
@@ -205,6 +238,7 @@ public function categoryProjects($slug)
 
     $relatedProjects = Project::where('category_id', $project->category_id)
         ->where('id', '!=', $project->id)
+        ->with(['gallery'])
         ->withCount(['beneficiaries as unique_beneficiaries' => function($query) {
             $query->select(\DB::raw('COUNT(DISTINCT beneficiary_id)'));
         }])
@@ -329,19 +363,17 @@ public function BlogFrontEndIndex()
 
 
 
-    public function ReportIndex()
+ public function ReportIndex()
 {
-
-$reports = Report::with('user')
-        ->where('status','published')
-        ->orderBy('id','desc')
+    $reports = Report::with('user')
+        ->where('status', 'published')
+        ->orderBy('published_at', 'desc')  // Most recent published date first
         ->get();
 
-$featured = $reports->first();
-$others = $reports->slice(1);
+    $featured = $reports->first();
+    $others = $reports->slice(1);
 
-return view('frontend.reports.index',compact('featured','others'));
-
+    return view('frontend.reports.index', compact('featured', 'others'));
 }
 
 

@@ -1,4 +1,5 @@
 <?php
+// app/Models/Project.php
 
 namespace App\Models;
 
@@ -21,10 +22,19 @@ class Project extends Model
         'details_text',
         'start_date',
         'end_date',
-        'beneficiaries', // Keep this for backward compatibility, but we'll use relations
+        'beneficiaries',
         'status',
         'image',
         'beneficiaries_limit',
+        'beneficiary_selection_type',
+        'expected_beneficiary_count',
+    ];
+
+    protected $casts = [
+        'beneficiaries_limit' => 'integer',
+        'expected_beneficiary_count' => 'integer',
+        'start_date' => 'date',
+        'end_date' => 'date',
     ];
 
     protected static function boot()
@@ -33,6 +43,30 @@ class Project extends Model
 
         static::creating(function ($project) {
             $project->slug = Str::slug($project->title);
+            
+            // If number selection type, set beneficiaries_limit to null
+            if ($project->beneficiary_selection_type === 'number') {
+                $project->beneficiaries_limit = null;
+            }
+            
+            // Ensure expected_beneficiary_count is integer
+            if ($project->beneficiary_selection_type === 'number' && $project->expected_beneficiary_count) {
+                $project->expected_beneficiary_count = (int)$project->expected_beneficiary_count;
+            }
+        });
+
+        static::updating(function ($project) {
+            $project->slug = Str::slug($project->title);
+            
+            // If switching to number selection, clear beneficiaries_limit
+            if ($project->beneficiary_selection_type === 'number') {
+                $project->beneficiaries_limit = null;
+            }
+            
+            // Ensure expected_beneficiary_count is integer
+            if ($project->beneficiary_selection_type === 'number' && $project->expected_beneficiary_count) {
+                $project->expected_beneficiary_count = (int)$project->expected_beneficiary_count;
+            }
         });
 
         static::saving(function ($project) {
@@ -88,10 +122,6 @@ class Project extends Model
         return $this->belongsToMany(Province::class);
     }
     
-    /**
-     * Get all beneficiaries associated with this project
-     * Each beneficiary has pivot data including assigned staff
-     */
     public function beneficiaries()
     {
         return $this->belongsToMany(Beneficiary::class, 'beneficiary_project')
@@ -99,10 +129,6 @@ class Project extends Model
                     ->withTimestamps();
     }
 
-    /**
-     * Get all staff members associated with beneficiaries in this project
-     * This is a through relationship
-     */
     public function staffMembers()
     {
         return $this->hasManyThrough(
@@ -115,11 +141,118 @@ class Project extends Model
         )->distinct();
     }
 
-    /**
-     * Get the pivot records for this project
-     */
     public function beneficiaryAssignments()
     {
         return $this->hasMany(\App\Models\BeneficiaryProject::class);
+    }
+
+    // ========== HELPER METHODS ==========
+    
+    public function getTotalBeneficiariesCountAttribute()
+    {
+        if ($this->beneficiary_selection_type === 'number') {
+            return (int)($this->expected_beneficiary_count ?? 0);
+        }
+        
+        return $this->beneficiaryAssignments()
+                    ->distinct('beneficiary_id')
+                    ->count('beneficiary_id');
+    }
+
+    public function getSelectionTypeLabelAttribute()
+    {
+        return $this->beneficiary_selection_type === 'list' 
+            ? 'Select from List' 
+            : 'Enter Number Only';
+    }
+
+    public function getSelectionTypeBadgeClassAttribute()
+    {
+        return $this->beneficiary_selection_type === 'list' 
+            ? 'bg-info' 
+            : 'bg-warning';
+    }
+
+    public function isListSelection()
+    {
+        return $this->beneficiary_selection_type === 'list';
+    }
+
+    public function isNumberSelection()
+    {
+        return $this->beneficiary_selection_type === 'number';
+    }
+
+    public function getBeneficiaryDisplayTextAttribute()
+    {
+        if ($this->isNumberSelection()) {
+            return number_format((int)$this->expected_beneficiary_count) . ' (Expected)';
+        }
+        
+        $count = $this->total_beneficiaries_count;
+        return number_format($count) . ' Assigned';
+    }
+
+    public function getRemainingSlotsAttribute()
+    {
+        if ($this->isNumberSelection()) {
+            return 0;
+        }
+        
+        $assigned = $this->total_beneficiaries_count;
+        $limit = $this->beneficiaries_limit ?? 0;
+            
+        return max(0, $limit - $assigned);
+    }
+
+    public function getBeneficiaryProgressPercentageAttribute()
+    {
+        if ($this->isNumberSelection()) {
+            return 0;
+        }
+        
+        $limit = $this->beneficiaries_limit ?? 1;
+        $assigned = $this->total_beneficiaries_count;
+            
+        return min(100, round(($assigned / $limit) * 100));
+    }
+
+    public function getBeneficiaryProgressClassAttribute()
+    {
+        $percentage = $this->beneficiary_progress_percentage;
+        
+        if ($percentage >= 100) {
+            return 'bg-danger';
+        }
+        if ($percentage >= 80) {
+            return 'bg-warning';
+        }
+        return 'bg-success';
+    }
+
+    public function gallery()
+    {
+        return $this->hasMany(Gallery::class, 'project_id');
+    }
+
+    public function getAllGalleryImagesAttribute()
+    {
+        $allImages = [];
+        foreach ($this->gallery as $gallery) {
+            if ($gallery->images && is_array($gallery->images)) {
+                $allImages = array_merge($allImages, $gallery->images);
+            }
+        }
+        return $allImages;
+    }
+    
+    public function scopeListSelection($query)
+    {
+        return $query->where('beneficiary_selection_type', 'list');
+    }
+
+    public function scopeNumberSelection($query)
+    {
+        return $query->where('beneficiary_selection_type', 'number');
     }
 }

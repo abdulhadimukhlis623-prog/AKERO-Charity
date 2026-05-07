@@ -1,5 +1,18 @@
+
+@php
+    $user = Auth::user();
+    $profileImage = $user->profile_image 
+        ? asset('uploads/profile/' . $user->profile_image) 
+        : 'https://ui-avatars.com/api/?name=' . urlencode($user->full_name) . '&background=0d6efd&color=fff';
+    $userName = $user->full_name;
+    $userDesignation = $user->designation ?? 'Administrator';
+    $userRole = ucfirst($user->role);
+@endphp
+
 <header>
-			<div class="topbar d-flex align-items-center">
+			
+
+<div class="topbar d-flex align-items-center">
 				<nav class="navbar navbar-expand gap-3">
 					<div class="mobile-toggle-menu"><i class='bx bx-menu'></i>
 					</div>
@@ -239,21 +252,26 @@
 					</div>
 					<div class="user-box dropdown px-3">
 						<a class="d-flex align-items-center nav-link dropdown-toggle gap-3 dropdown-toggle-nocaret" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-							<img src="assets/images/avatars/avatar-2.png" class="user-img" alt="user avatar">
-							<div class="user-info">
-								<p class="user-name mb-0">Pauline Seitz</p>
-								<p class="designattion mb-0">Web Designer</p>
-							</div>
-						</a>
+    <img src="{{ $profileImage }}" class="user-img" alt="user avatar">
+    <div class="user-info">
+        <p class="user-name mb-0">{{ $userName }}</p>
+        <p class="designattion mb-0">{{ $userDesignation }}</p>
+    </div>
+</a>
 						<ul class="dropdown-menu dropdown-menu-end">
-							<li><a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="bx bx-user fs-5"></i><span>Profile</span></a>
+							<li><a class="dropdown-item d-flex align-items-center" href="{{ route('admin.profile.index') }}"><i class="bx bx-user fs-5"></i><span>Profile</span></a>
 							</li>
+							<li>
+    <a class="dropdown-item d-flex align-items-center" href="{{ route('admin.change-password.form') }}">
+        <i class="bx bx-dollar-circle fs-5"></i>
+        <span>Change Password</span>
+    </a>
+</li>
 							<li><a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="bx bx-cog fs-5"></i><span>Settings</span></a>
 							</li>
 							<li><a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="bx bx-home-circle fs-5"></i><span>Dashboard</span></a>
 							</li>
-							<li><a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="bx bx-dollar-circle fs-5"></i><span>Earnings</span></a>
-							</li>
+
 							<li><a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="bx bx-download fs-5"></i><span>Downloads</span></a>
 							</li>
 							<li>
@@ -334,4 +352,158 @@ $(document).ready(function(){
     loadNotifications();
 
 });
+// Sticky Sidebar JavaScript - Fixed for header
+(function() {
+    'use strict';
+    
+    function initSticky() {
+        // Only run on desktop (992px and above)
+        if (window.innerWidth < 992) return;
+        
+        const stickyElement = document.getElementById('stickyCard');
+        const leftColumn = document.getElementById('leftColumn');
+        const rightColumn = document.getElementById('rightColumn');
+        
+        if (!stickyElement || !leftColumn || !rightColumn) return;
+        
+        // Get the actual fixed header height
+        // Look for your topbar or navbar that is fixed
+        let headerHeight = 0;
+        
+        // Try different selectors for your admin header
+        const topbar = document.querySelector('.topbar');
+        const navbar = document.querySelector('.navbar');
+        const header = document.querySelector('header');
+        
+        if (topbar) {
+            headerHeight = topbar.offsetHeight;
+            console.log('Topbar height:', headerHeight);
+        } else if (navbar) {
+            headerHeight = navbar.offsetHeight;
+            console.log('Navbar height:', headerHeight);
+        } else if (header) {
+            headerHeight = header.offsetHeight;
+            console.log('Header height:', headerHeight);
+        }
+        
+        // If no header found, use a default value
+        if (headerHeight === 0) {
+            headerHeight = 80;
+        }
+        
+        const stickyTopOffset = 20; // Extra offset from header
+        
+        // Reset styles
+        stickyElement.style.position = '';
+        stickyElement.style.top = '';
+        stickyElement.style.width = '';
+        stickyElement.style.left = '';
+        
+        // Set initial width
+        stickyElement.style.width = leftColumn.offsetWidth + 'px';
+        
+        // Make left column relative for absolute positioning when needed
+        leftColumn.style.position = 'relative';
+        leftColumn.style.height = 'auto';
+        
+        function handleScroll() {
+            const currentScroll = window.scrollY;
+            
+            // Get the position of the left column's parent (the row)
+            const parentElement = leftColumn.parentElement;
+            const parentRect = parentElement.getBoundingClientRect();
+            const parentTop = parentRect.top + currentScroll;
+            
+            // Get the bottom of the right column
+            const rightRect = rightColumn.getBoundingClientRect();
+            const rightBottom = rightRect.bottom + currentScroll;
+            
+            const stickyElementHeight = stickyElement.offsetHeight;
+            
+            // Calculate start position - when card should become sticky
+            // This should be AFTER the header
+            const startSticky = parentTop - headerHeight - stickyTopOffset;
+            
+            // Calculate end position - when to stop sticking
+            const endSticky = rightBottom - stickyElementHeight;
+            
+            if (currentScroll >= startSticky && currentScroll <= endSticky) {
+                // STICKY ZONE - card becomes fixed
+                const leftPos = leftColumn.getBoundingClientRect().left;
+                stickyElement.style.position = 'fixed';
+                stickyElement.style.top = headerHeight + stickyTopOffset + 'px';
+                stickyElement.style.left = leftPos + 'px';
+                stickyElement.style.width = leftColumn.offsetWidth + 'px';
+                stickyElement.style.zIndex = '999';
+                stickyElement.style.bottom = 'auto';
+            } 
+            else if (currentScroll < startSticky) {
+                // ABOVE STICKY ZONE - normal relative position
+                stickyElement.style.position = 'relative';
+                stickyElement.style.top = '0';
+                stickyElement.style.left = '0';
+                stickyElement.style.width = 'auto';
+                stickyElement.style.bottom = 'auto';
+            } 
+            else if (currentScroll > endSticky) {
+                // BELOW STICKY ZONE - absolute at bottom of container
+                const bottomOffset = rightColumn.offsetHeight - stickyElementHeight;
+                stickyElement.style.position = 'absolute';
+                stickyElement.style.top = bottomOffset + 'px';
+                stickyElement.style.left = '0';
+                stickyElement.style.width = '100%';
+                stickyElement.style.bottom = 'auto';
+            }
+        }
+        
+        function handleResize() {
+            // Reset for mobile
+            if (window.innerWidth < 992) {
+                stickyElement.style.position = '';
+                stickyElement.style.top = '';
+                stickyElement.style.width = '';
+                stickyElement.style.left = '';
+                return;
+            }
+            // Update width on resize
+            setTimeout(function() {
+                stickyElement.style.width = leftColumn.offsetWidth + 'px';
+                // Recalculate header height on resize
+                const topbar = document.querySelector('.topbar');
+                if (topbar) {
+                    headerHeight = topbar.offsetHeight;
+                }
+                handleScroll();
+            }, 100);
+        }
+        
+        // Add event listeners
+        window.addEventListener('scroll', handleScroll);
+        window.addEventListener('resize', handleResize);
+        
+        // Initial call
+        setTimeout(handleScroll, 100);
+        
+        // Observe right column content changes to re-calculate positioning
+        const observer = new MutationObserver(function() {
+            handleResize();
+        });
+        observer.observe(rightColumn, { childList: true, subtree: true, attributes: true });
+    }
+    
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSticky);
+    } else {
+        initSticky();
+    }
+    
+    // Re-run on window load and orientation change
+    window.addEventListener('load', function() {
+        setTimeout(initSticky, 150);
+    });
+    window.addEventListener('orientationchange', function() {
+        setTimeout(initSticky, 200);
+    });
+})();
 </script>

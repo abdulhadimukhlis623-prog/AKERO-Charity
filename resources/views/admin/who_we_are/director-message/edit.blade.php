@@ -1,199 +1,733 @@
 @extends('admin.dashboard')
 
 @section('content')
-<div class="container-fluid px-3 px-md-4">
+<div class="container-fluid py-4">
 
-    <div class="row">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <h4 class="mb-0 fw-bold text-primary">
-                            <i class="bi bi-megaphone me-2"></i>Director Message
-                        </h4>
-                        <p class="text-muted small mb-0 mt-1">Manage the Director & Founder's message</p>
+    <!-- Page Header -->
+    <div class="backend-header mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="page-title">Director Message</h1>
+                <p class="page-subtitle">Manage the Director & Founder's message</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+        <div class="form-card-header">
+            <div class="header-icon">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="header-title">
+                <h3>Director's Message</h3>
+                <p>Update the welcome message from the Director</p>
+            </div>
+        </div>
+
+        <div class="form-card-body">
+            <form id="directorMessageForm" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="leader_id" id="leader_id" value="{{ $director->id ?? '' }}">
+
+                <div class="row g-4">
+                    <!-- LEFT COLUMN -->
+                    <div class="col-lg-8">
+                        <!-- Director Info Card -->
+                        @if($director)
+                        <div class="info-panel mb-4">
+                            <div class="info-panel-header">
+                                <i class="fas fa-user-tie"></i>
+                                <span>Director Information</span>
+                            </div>
+                            <div class="info-panel-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <span class="info-label">Name</span>
+                                            <span class="info-value">{{ $director->name }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <span class="info-label">Position</span>
+                                            <span class="info-value">{{ $director->position }}</span>
+                                        </div>
+                                    </div>
+                                    @if($director->email)
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <span class="info-label">Email</span>
+                                            <span class="info-value">{{ $director->email }}</span>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    @if($director->phone)
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <span class="info-label">Phone</span>
+                                            <span class="info-value">{{ $director->phone }}</span>
+                                        </div>
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        @else
+                        <div class="alert-warning-custom mb-4">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>No Director Found</strong>
+                                <p>Please add a leader with position "General Director & Founder" first.</p>
+                            </div>
+                        </div>
+                        @endif
+
+                        <!-- Title Input -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-heading"></i> Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   name="title"
+                                   id="title"
+                                   value="{{ old('title', $message->title ?? '') }}"
+                                   class="form-control"
+                                   placeholder="Enter message title (e.g., Message from the Director)">
+                            <small class="form-hint">
+                                <i class="fas fa-info-circle"></i> This title will be displayed above the director's message.
+                            </small>
+                            <div class="invalid-feedback" id="title_error"></div>
+                        </div>
+
+                        <!-- Title Character Counter -->
+                        <div class="char-counter" id="titleCounterWrapper">
+                            <span id="titleCounter">0</span>/255 characters
+                        </div>
+
+                        <!-- Message Input -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-comment-dots"></i> Message <span class="text-danger">*</span>
+                            </label>
+                            <textarea name="message"
+                                      id="message"
+                                      rows="12"
+                                      class="form-control"
+                                      placeholder="Enter the director's message...">{{ old('message', $message->message ?? '') }}</textarea>
+                            <small class="form-hint">
+                                <i class="fas fa-info-circle"></i> Minimum 10 characters. You can use HTML formatting for better presentation.
+                            </small>
+                            <div class="invalid-feedback" id="message_error"></div>
+                        </div>
+
+                        <!-- Message Character Counter -->
+                        <div class="char-counter" id="messageCounterWrapper">
+                            <span id="messageCounter">0</span>/5000 characters
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <div class="col-lg-4">
+                        <!-- Director Image Card -->
+                        <div class="image-card">
+                            <div class="image-card-header">
+                                <i class="fas fa-image"></i>
+                                <span>Director Image</span>
+                            </div>
+                            <div class="image-card-body">
+                                <div class="image-preview-container">
+                                    <img id="imagePreview"
+                                         src="{{ $director && $director->image ? asset('uploads/leaders/'.$director->image) : 'https://via.placeholder.com/400x300?text=No+Image' }}"
+                                         alt="Director Image">
+                                </div>
+                                <small class="form-hint text-center d-block mt-2">
+                                    <i class="fas fa-info-circle"></i> Director image is managed in the Leaders section.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Information Card -->
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Information</span>
+                            </div>
+                            <div class="info-card-body">
+                                @if($message)
+                                <div class="info-row">
+                                    <span class="info-label">Created:</span>
+                                    <span class="info-value">{{ $message->created_at ? $message->created_at->format('F d, Y H:i') : 'N/A' }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Last Updated:</span>
+                                    <span class="info-value">{{ $message->updated_at ? $message->updated_at->format('F d, Y H:i') : 'N/A' }}</span>
+                                </div>
+                                @else
+                                <div class="empty-info">
+                                    <i class="fas fa-envelope"></i>
+                                    <p>No message has been created yet.</p>
+                                </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Writing Tips Card -->
+                        <div class="tips-card">
+                            <div class="tips-card-header">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Writing Tips</span>
+                            </div>
+                            <div class="tips-card-body">
+                                <ul>
+                                    <li>Keep the message personal and inspiring</li>
+                                    <li>Highlight the organization's vision and mission</li>
+                                    <li>Include a call to action for stakeholders</li>
+                                    <li>Keep paragraphs short for better readability</li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card-body">
-                    <form id="directorMessageForm" enctype="multipart/form-data">
-                        @csrf
-
-                        <input type="hidden" name="leader_id" id="leader_id" value="{{ $director->id ?? '' }}">
-
-                        <div class="row g-4">
-                            {{-- LEFT COLUMN --}}
-                            <div class="col-lg-8">
-                                {{-- Director Info Card --}}
-                                @if($director)
-                                <div class="card border mb-4">
-                                    <div class="card-header bg-light">
-                                        <strong><i class="bi bi-person-badge me-1"></i> Director Information</strong>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="row">
-                                            <div class="col-md-6 mb-3">
-                                                <label class="form-label fw-semibold text-muted small">NAME</label>
-                                                <p class="fw-semibold mb-0">{{ $director->name }}</p>
-                                            </div>
-                                            <div class="col-md-6 mb-3">
-                                                <label class="form-label fw-semibold text-muted small">POSITION</label>
-                                                <p class="fw-semibold mb-0">{{ $director->position }}</p>
-                                            </div>
-                                            @if($director->email)
-                                            <div class="col-md-6 mb-3">
-                                                <label class="form-label fw-semibold text-muted small">EMAIL</label>
-                                                <p class="mb-0">{{ $director->email }}</p>
-                                            </div>
-                                            @endif
-                                            @if($director->phone)
-                                            <div class="col-md-6 mb-3">
-                                                <label class="form-label fw-semibold text-muted small">PHONE</label>
-                                                <p class="mb-0">{{ $director->phone }}</p>
-                                            </div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                                @else
-                                <div class="alert alert-warning">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
-                                    No Director found. Please add a leader with position "General Director & Founder" first.
-                                </div>
-                                @endif
-
-                                {{-- Title Input --}}
-                                <div class="mb-4">
-                                    <label class="form-label fw-semibold">
-                                        <i class="bi bi-type me-1"></i>Title <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text"
-                                           name="title"
-                                           id="title"
-                                           value="{{ old('title', $message->title ?? '') }}"
-                                           class="form-control"
-                                           placeholder="Enter message title (e.g., Message from the Director)">
-                                    
-                                    <div class="form-text text-muted">
-                                        <i class="bi bi-info-circle me-1"></i>
-                                        This title will be displayed above the director's message.
-                                    </div>
-                                </div>
-
-                                {{-- Character Counter --}}
-                                <div class="mb-2 d-flex justify-content-end">
-                                    <span id="titleCounter" class="small text-muted">0/255</span>
-                                </div>
-
-                                {{-- Message Input --}}
-                                <div class="mb-4">
-                                    <label class="form-label fw-semibold">
-                                        <i class="bi bi-chat-quote me-1"></i>Message <span class="text-danger">*</span>
-                                    </label>
-                                    <textarea name="message"
-                                              id="message"
-                                              rows="12"
-                                              class="form-control"
-                                              placeholder="Enter the director's message...">{{ old('message', $message->message ?? '') }}</textarea>
-                                    
-                                    <div class="form-text text-muted">
-                                        <i class="bi bi-info-circle me-1"></i>
-                                        Minimum 10 characters. You can use HTML formatting for better presentation.
-                                    </div>
-                                </div>
-
-                                {{-- Message Character Counter --}}
-                                <div class="mb-3 d-flex justify-content-end">
-                                    <span id="messageCounter" class="small text-muted">0/5000</span>
-                                </div>
-                            </div>
-
-                            {{-- RIGHT COLUMN --}}
-                            <div class="col-lg-4">
-                                {{-- Director Image Card --}}
-                                <div class="card border">
-                                    <div class="card-header bg-light">
-                                        <strong><i class="bi bi-image me-1"></i> Director Image</strong>
-                                    </div>
-                                    <div class="card-body text-center">
-                                        {{-- Image Preview --}}
-                                        <div class="image-preview-container mb-3">
-                                            <img id="imagePreview"
-                                                 src="{{ $director && $director->image ? asset('uploads/leaders/'.$director->image) : 'https://via.placeholder.com/400x300?text=No+Image' }}"
-                                                 class="img-fluid rounded shadow-sm"
-                                                 style="max-height: 250px; width: 100%; object-fit: cover;">
-                                        </div>
-
-                                        <div class="form-text text-muted small">
-                                            <i class="bi bi-info-circle me-1"></i>
-                                            Director image is managed in the Leaders section.
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- Information Card --}}
-                                <div class="card border mt-3">
-                                    <div class="card-header bg-light">
-                                        <strong><i class="bi bi-info-circle me-1"></i> Information</strong>
-                                    </div>
-                                    <div class="card-body">
-                                        @if($message)
-                                        <div class="mb-2">
-                                            <small class="text-muted">Created:</small>
-                                            <div class="fw-semibold">{{ $message->created_at ? $message->created_at->format('F d, Y H:i') : 'N/A' }}</div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <small class="text-muted">Last Updated:</small>
-                                            <div class="fw-semibold">{{ $message->updated_at ? $message->updated_at->format('F d, Y H:i') : 'N/A' }}</div>
-                                        </div>
-                                        @else
-                                        <div class="text-muted text-center py-3">
-                                            <i class="bi bi-envelope fs-4"></i>
-                                            <p class="mb-0 mt-2 small">No message has been created yet.</p>
-                                        </div>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                {{-- Tips Card --}}
-                                <div class="card border mt-3">
-                                    <div class="card-header bg-light">
-                                        <strong><i class="bi bi-lightbulb me-1"></i> Writing Tips</strong>
-                                    </div>
-                                    <div class="card-body">
-                                        <ul class="small text-muted mb-0 ps-3">
-                                            <li class="mb-2">Keep the message personal and inspiring</li>
-                                            <li class="mb-2">Highlight the organization's vision and mission</li>
-                                            <li class="mb-2">Include a call to action for stakeholders</li>
-                                            <li>Keep paragraphs short for better readability</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Action Buttons --}}
-                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                            <button type="button" class="btn btn-outline-secondary px-4" id="resetBtn">
-                                <i class="bi bi-arrow-repeat me-1"></i> Reset
-                            </button>
-                            <button type="submit" class="btn btn-primary px-4" id="submitBtn">
-                                <i class="bi bi-save me-1"></i> Save Message
-                            </button>
-                        </div>
-
-                    </form>
+                <!-- Action Buttons -->
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="resetBtn">
+                        <i class="fas fa-undo-alt"></i> Reset
+                    </button>
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-save"></i> Save Message
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 
 </div>
 
-{{-- SweetAlert CDN --}}
+<style>
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+/* Backend Styling */
+.backend-header {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 5px;
+}
+
+.page-subtitle {
+    color: #64748b;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* Form Card */
+.form-card {
+    background: white;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.form-card-header {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    padding: 25px 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.header-icon {
+    width: 55px;
+    height: 55px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-icon i {
+    font-size: 1.6rem;
+    color: #ffc107;
+}
+
+.header-title h3 {
+    color: white;
+    font-weight: 700;
+    margin-bottom: 5px;
+    font-size: 1.3rem;
+}
+
+.header-title p {
+    color: #94a3b8;
+    margin: 0;
+    font-size: 0.8rem;
+}
+
+.form-card-body {
+    padding: 35px;
+}
+
+/* Form Elements */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    color: #0f172a;
+    display: block;
+}
+
+.form-label i {
+    margin-right: 6px;
+    color: #0d6efd;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.invalid-feedback {
+    font-size: 0.7rem;
+    color: #dc3545;
+    margin-top: 5px;
+    display: block;
+}
+
+.form-hint {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Character Counter */
+.char-counter {
+    text-align: right;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.char-counter.text-warning {
+    color: #e0a800;
+}
+
+.char-counter.text-danger {
+    color: #dc3545;
+}
+
+/* Info Panel */
+.info-panel {
+    background: #f8fafc;
+    border-radius: 20px;
+    border: 1px solid #eef2f6;
+    overflow: hidden;
+}
+
+.info-panel-header {
+    background: #f1f5f9;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.info-panel-header i {
+    font-size: 1rem;
+    color: #0d6efd;
+}
+
+.info-panel-header span {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.info-panel-body {
+    padding: 20px;
+}
+
+.info-item {
+    margin-bottom: 15px;
+}
+
+.info-item:last-child {
+    margin-bottom: 0;
+}
+
+.info-label {
+    font-size: 0.7rem;
+    color: #64748b;
+    display: block;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+/* Alert Warning */
+.alert-warning-custom {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    border-radius: 16px;
+    padding: 15px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.alert-warning-custom i {
+    font-size: 1.2rem;
+    color: #f59e0b;
+    margin-top: 2px;
+}
+
+.alert-warning-custom strong {
+    display: block;
+    color: #78350f;
+    margin-bottom: 4px;
+}
+
+.alert-warning-custom p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #78350f;
+}
+
+/* Image Card */
+.image-card {
+    background: white;
+    border-radius: 20px;
+    border: 1px solid #eef2f6;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.image-card-header {
+    background: #f8fafc;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.image-card-header i {
+    font-size: 1rem;
+    color: #0d6efd;
+}
+
+.image-card-header span {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.image-card-body {
+    padding: 20px;
+}
+
+.image-preview-container {
+    background: #f8fafc;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.image-preview-container img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Info Card */
+.info-card {
+    background: white;
+    border-radius: 20px;
+    border: 1px solid #eef2f6;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.info-card-header {
+    background: #f8fafc;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.info-card-header i {
+    font-size: 1rem;
+    color: #0d6efd;
+}
+
+.info-card-header span {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.info-card-body {
+    padding: 20px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.info-value {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.empty-info {
+    text-align: center;
+    padding: 20px;
+}
+
+.empty-info i {
+    font-size: 2rem;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+}
+
+.empty-info p {
+    color: #94a3b8;
+    margin: 0;
+    font-size: 0.8rem;
+}
+
+/* Tips Card */
+.tips-card {
+    background: linear-gradient(135deg, #fef9e6, #fffef5);
+    border-radius: 20px;
+    border: 1px solid #fef3c7;
+    overflow: hidden;
+}
+
+.tips-card-header {
+    background: #fef3c7;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #fde68a;
+}
+
+.tips-card-header i {
+    font-size: 1rem;
+    color: #f59e0b;
+}
+
+.tips-card-header span {
+    font-weight: 600;
+    color: #78350f;
+}
+
+.tips-card-body {
+    padding: 20px;
+}
+
+.tips-card-body ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.tips-card-body li {
+    font-size: 0.8rem;
+    color: #78350f;
+    margin-bottom: 8px;
+}
+
+.tips-card-body li:last-child {
+    margin-bottom: 0;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #eef2f6;
+    flex-wrap: wrap;
+}
+
+.btn-cancel {
+    background: #f1f5f9;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 50px;
+    color: #64748b;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-cancel:hover {
+    background: #e2e8f0;
+    transform: translateX(-2px);
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #0d6efd, #0a58ca);
+    border: none;
+    padding: 10px 28px;
+    border-radius: 50px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(13, 110, 253, 0.3);
+}
+
+.btn-submit i:last-child {
+    transition: transform 0.3s ease;
+}
+
+.btn-submit:hover i:last-child {
+    transform: translateX(5px);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .form-card-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .form-card-body {
+        padding: 25px;
+    }
+}
+
+@media (max-width: 768px) {
+    .backend-header {
+        padding: 20px;
+    }
+    
+    .form-card-body {
+        padding: 20px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-cancel, .btn-submit {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-title {
+        font-size: 1.3rem;
+    }
+    
+    .form-card-header {
+        padding: 20px;
+    }
+    
+    .header-icon {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .header-icon i {
+        font-size: 1.3rem;
+    }
+    
+    .header-title h3 {
+        font-size: 1.1rem;
+    }
+    
+    .image-preview-container img {
+        max-height: 180px;
+    }
+    
+    .tips-card-body ul {
+        padding-left: 15px;
+    }
+    
+    .tips-card-body li {
+        font-size: 0.75rem;
+    }
+}
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-{{-- Advanced JavaScript --}}
 <script>
 // ========== CHARACTER COUNTERS ==========
 function updateCounters() {
@@ -204,27 +738,31 @@ function updateCounters() {
     
     if (title && titleCounter) {
         const titleLength = title.value.length;
-        titleCounter.innerHTML = `${titleLength}/255`;
+        titleCounter.innerHTML = titleLength;
+        const titleWrapper = document.getElementById('titleCounterWrapper');
         if (titleLength > 255) {
-            titleCounter.classList.add('text-danger');
+            titleWrapper.classList.add('text-danger');
+            titleWrapper.classList.remove('text-warning');
         } else if (titleLength > 200) {
-            titleCounter.classList.add('text-warning');
-            titleCounter.classList.remove('text-danger');
+            titleWrapper.classList.add('text-warning');
+            titleWrapper.classList.remove('text-danger');
         } else {
-            titleCounter.classList.remove('text-danger', 'text-warning');
+            titleWrapper.classList.remove('text-danger', 'text-warning');
         }
     }
     
     if (message && messageCounter) {
         const messageLength = message.value.length;
-        messageCounter.innerHTML = `${messageLength}/5000`;
+        messageCounter.innerHTML = messageLength;
+        const messageWrapper = document.getElementById('messageCounterWrapper');
         if (messageLength > 5000) {
-            messageCounter.classList.add('text-danger');
+            messageWrapper.classList.add('text-danger');
+            messageWrapper.classList.remove('text-warning');
         } else if (messageLength > 4500) {
-            messageCounter.classList.add('text-warning');
-            messageCounter.classList.remove('text-danger');
+            messageWrapper.classList.add('text-warning');
+            messageWrapper.classList.remove('text-danger');
         } else {
-            messageCounter.classList.remove('text-danger', 'text-warning');
+            messageWrapper.classList.remove('text-danger', 'text-warning');
         }
     }
 }
@@ -232,6 +770,12 @@ function updateCounters() {
 // ========== LIVE COUNTERS ==========
 document.getElementById('title')?.addEventListener('input', updateCounters);
 document.getElementById('message')?.addEventListener('input', updateCounters);
+
+// ========== CLEAR ERRORS ==========
+function clearErrors() {
+    document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+    document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
+}
 
 // ========== RESET BUTTON ==========
 document.getElementById('resetBtn')?.addEventListener('click', function() {
@@ -247,7 +791,7 @@ document.getElementById('resetBtn')?.addEventListener('click', function() {
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
+            cancelButtonColor: '#64748b',
             confirmButtonText: 'Yes, reset',
             cancelButtonText: 'Cancel'
         }).then((result) => {
@@ -255,6 +799,7 @@ document.getElementById('resetBtn')?.addEventListener('click', function() {
                 title.value = originalTitle;
                 message.value = originalMessage;
                 updateCounters();
+                clearErrors();
                 Swal.fire('Reset!', 'Form has been reset.', 'success');
             }
         });
@@ -263,7 +808,8 @@ document.getElementById('resetBtn')?.addEventListener('click', function() {
             icon: 'info',
             title: 'No Changes',
             text: 'No changes to reset.',
-            timer: 1500
+            timer: 1500,
+            showConfirmButton: false
         });
     }
 });
@@ -271,6 +817,7 @@ document.getElementById('resetBtn')?.addEventListener('click', function() {
 // ========== FORM SUBMISSION ==========
 document.getElementById('directorMessageForm')?.addEventListener('submit', function(e) {
     e.preventDefault();
+    clearErrors();
     
     const leaderId = document.getElementById('leader_id')?.value;
     const title = document.getElementById('title');
@@ -283,7 +830,7 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
             icon: 'error',
             title: 'No Director Found',
             text: 'Please add a leader with position "General Director & Founder" first.',
-            confirmButtonColor: '#3085d6'
+            confirmButtonColor: '#0d6efd'
         });
         return;
     }
@@ -292,12 +839,15 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
     if (!title.value.trim()) {
         errors.push('Title is required');
         title.classList.add('is-invalid');
+        document.getElementById('title_error').textContent = 'Title is required';
     } else if (title.value.length < 3) {
         errors.push('Title must be at least 3 characters');
         title.classList.add('is-invalid');
+        document.getElementById('title_error').textContent = 'Title must be at least 3 characters';
     } else if (title.value.length > 255) {
         errors.push('Title must be less than 255 characters');
         title.classList.add('is-invalid');
+        document.getElementById('title_error').textContent = 'Title must be less than 255 characters';
     } else {
         title.classList.remove('is-invalid');
     }
@@ -306,12 +856,15 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
     if (!message.value.trim()) {
         errors.push('Message is required');
         message.classList.add('is-invalid');
+        document.getElementById('message_error').textContent = 'Message is required';
     } else if (message.value.length < 10) {
         errors.push('Message must be at least 10 characters');
         message.classList.add('is-invalid');
+        document.getElementById('message_error').textContent = 'Message must be at least 10 characters';
     } else if (message.value.length > 5000) {
         errors.push('Message must be less than 5000 characters');
         message.classList.add('is-invalid');
+        document.getElementById('message_error').textContent = 'Message must be less than 5000 characters';
     } else {
         message.classList.remove('is-invalid');
     }
@@ -321,7 +874,7 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
             icon: 'error',
             title: 'Validation Error',
             html: errors.join('<br>'),
-            confirmButtonColor: '#3085d6'
+            confirmButtonColor: '#0d6efd'
         });
         return;
     }
@@ -332,13 +885,9 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
     
-    // Get CSRF token
-    const token = document.querySelector('input[name="_token"]')?.value;
-    
-    // Prepare form data
     const formData = new FormData(this);
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
     
-    // Submit via AJAX - USE THE CORRECT URL
     fetch('/admin/director-message', {
         method: 'POST',
         headers: {
@@ -354,7 +903,7 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
                 icon: 'success',
                 title: 'Success!',
                 text: data.message,
-                timer: 2500,
+                timer: 2000,
                 showConfirmButton: false
             }).then(() => {
                 location.reload();
@@ -364,7 +913,7 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
                 icon: 'error',
                 title: 'Error!',
                 text: data.message || 'Something went wrong!',
-                confirmButtonColor: '#d33'
+                confirmButtonColor: '#dc3545'
             });
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
@@ -376,7 +925,7 @@ document.getElementById('directorMessageForm')?.addEventListener('submit', funct
             icon: 'error',
             title: 'Error!',
             text: 'An unexpected error occurred. Please try again.',
-            confirmButtonColor: '#d33'
+            confirmButtonColor: '#dc3545'
         });
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
@@ -395,7 +944,9 @@ document.addEventListener('DOMContentLoaded', function() {
         title: 'Success!',
         text: '{{ session('success') }}',
         timer: 2500,
-        showConfirmButton: false
+        showConfirmButton: false,
+        background: 'white',
+        customClass: { popup: 'rounded-3' }
     });
 @endif
 
@@ -404,7 +955,7 @@ document.addEventListener('DOMContentLoaded', function() {
         icon: 'error',
         title: 'Error!',
         text: '{{ session('error') }}',
-        confirmButtonColor: '#d33'
+        confirmButtonColor: '#dc3545'
     });
 @endif
 
@@ -413,114 +964,9 @@ document.addEventListener('DOMContentLoaded', function() {
         icon: 'error',
         title: 'Validation Error',
         html: `{!! implode('<br>', $errors->all()) !!}`,
-        confirmButtonColor: '#d33'
+        confirmButtonColor: '#0d6efd'
     });
 @endif
 </script>
-
-{{-- Custom Styles --}}
-<style>
-/* Responsive Styles */
-@media (max-width: 768px) {
-    .container-fluid {
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
-    }
-    
-    .card-header {
-        flex-direction: column;
-        align-items: flex-start !important;
-    }
-    
-    .btn {
-        width: 100%;
-        margin-bottom: 0.5rem;
-    }
-    
-    .d-flex.justify-content-end {
-        flex-direction: column;
-    }
-    
-    .d-flex.justify-content-end .btn {
-        width: 100%;
-        margin-left: 0 !important;
-    }
-    
-    .image-preview-container img {
-        max-height: 200px !important;
-    }
-}
-
-@media (max-width: 576px) {
-    .card-body {
-        padding: 1rem;
-    }
-    
-    h4 {
-        font-size: 1.25rem;
-    }
-    
-    .form-label {
-        font-size: 0.9rem;
-    }
-    
-    .form-text {
-        font-size: 0.7rem;
-    }
-}
-
-@media (min-width: 768px) and (max-width: 991.98px) {
-    .col-lg-8, .col-lg-4 {
-        flex: 0 0 100%;
-        max-width: 100%;
-    }
-}
-
-/* Smooth transitions */
-.image-preview-container {
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-#imagePreview {
-    transition: transform 0.3s ease;
-}
-
-#imagePreview:hover {
-    transform: scale(1.02);
-}
-
-.form-control:focus {
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-}
-
-.card {
-    transition: box-shadow 0.3s ease;
-}
-
-.card:hover {
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-}
-
-.is-invalid {
-    border-color: #dc3545;
-}
-
-.invalid-feedback {
-    display: block;
-    color: #dc3545;
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
-}
-
-/* Loading spinner */
-.spinner-border-sm {
-    width: 1rem;
-    height: 1rem;
-    border-width: 0.2em;
-}
-</style>
 
 @endsection

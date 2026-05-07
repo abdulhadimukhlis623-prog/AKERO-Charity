@@ -45,6 +45,7 @@ class CreateProcurementTables extends Migration
             $table->text('specifications')->nullable();
             $table->string('warranty_period')->nullable();
             $table->json('additional_documents')->nullable(); // Store file paths
+            $table->string('proposal_file')->nullable();
             $table->text('terms_conditions')->nullable();
             
             // Status tracking

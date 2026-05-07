@@ -19,6 +19,7 @@ class SiteSetting extends Model
         'linkedin',
         'youtube',
         'whatsapp',
+        
         'footer_description',
         'start_year',
     ];
