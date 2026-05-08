@@ -26,6 +26,7 @@ use App\Http\Controllers\frontend\HeroSliderController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\BeneficiaryController;
+use App\Http\Controllers\Admin\SmtpSettingController;
 
 // Admin routes
 Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () {
@@ -360,6 +361,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // AJAX routes
     Route::get('/beneficiaries/get-districts/{provinceId}', [BeneficiaryController::class, 'getDistricts']);
     Route::get('/beneficiaries/get-villages/{districtId}', [BeneficiaryController::class, 'getVillages']);
+
+
+    // routes/web.php - Find your existing admin group that contains the staff route
+Route::prefix('admin')->middleware(['auth'])->group(function () {
+
+    // ADD SMTP ROUTES HERE - inside the same group
+    Route::get('/smtp-settings', [SmtpSettingController::class, 'index'])->name('admin.smtp-settings');
+    Route::put('/smtp-settings', [SmtpSettingController::class, 'update'])->name('admin.smtp-settings.update');
+    Route::post('/smtp-settings/test', [SmtpSettingController::class, 'test'])->name('admin.smtp-settings.test');
+});
+
+
 });
 
 

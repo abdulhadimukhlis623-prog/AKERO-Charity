@@ -217,6 +217,18 @@
     </a>
 </li>
 
+
+
+
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('admin.admin.smtp-settings') }}">
+        <i class="fas fa-envelope me-2"></i>
+        <span>Email Settings</span>
+    </a>
+</li>
+
+
     </ul>
     <!-- End Navigation -->
 </div>
